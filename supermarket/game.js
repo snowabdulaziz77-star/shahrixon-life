@@ -40,6 +40,17 @@ function makeProduct(p){
  else{main=new THREE.Mesh(new THREE.BoxGeometry(.46,.58,.32),mat(p.color));}
  if(main){main.position.y=.45;main.castShadow=true;g.add(main);}
  if(p.shape!=='round'&&p.shape!=='banana')box(g,.49,.035,.34,mat(0xf3ead7),0,.45,.175,false);
+ // Original, text-based wrapper artwork inspired by CRAFERS product families.
+ const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=320;
+ const labelCtx=labelCanvas.getContext('2d');labelCtx.fillStyle=p.color?('#'+p.color.toString(16).padStart(6,'0')):'#315a42';labelCtx.fillRect(0,0,512,320);
+ labelCtx.fillStyle='#ffffff';labelCtx.textAlign='center';labelCtx.font='bold 48px Arial';labelCtx.fillText(p.brand||'CRAFERS',256,105);
+ labelCtx.fillStyle='#fff8e8';labelCtx.font='bold 27px Arial';
+ const parts=p.name.split(' ');let line='',rows=[];parts.forEach(word=>{const test=line?line+' '+word:word;if(labelCtx.measureText(test).width>450){rows.push(line);line=word;}else line=test;});if(line)rows.push(line);
+ rows.slice(0,3).forEach((t,i)=>labelCtx.fillText(t,256,165+i*40));
+ labelCtx.fillStyle='#d7ff79';labelCtx.fillRect(0,278,512,42);labelCtx.fillStyle='#172016';labelCtx.font='bold 22px Arial';labelCtx.fillText('MARKET DAY · DEMO',256,307);
+ const labelTexture=new THREE.CanvasTexture(labelCanvas);labelTexture.colorSpace=THREE.SRGBColorSpace;
+ const wrapperLabel=new THREE.Mesh(new THREE.PlaneGeometry(.43,.28),new THREE.MeshBasicMaterial({map:labelTexture}));
+ wrapperLabel.position.set(0,.45,.181);g.add(wrapperLabel);
  const base=new THREE.Mesh(new THREE.CircleGeometry(.43,24),new THREE.MeshBasicMaterial({color:p.required?0xd7ff79:0xffffff,transparent:true,opacity:.0}));base.rotation.x=-Math.PI/2;base.position.y=.04;g.add(base);
  g.position.set(p.x,1.12,p.z);scene.add(g);p.group=g;p.mesh=main||g;p.taken=false;products.push(p);
 }
@@ -103,7 +114,7 @@ function updateUI(){
  $('#basketCount').textContent=basket.length;$('#basketTotal').textContent=moneyText(basket.reduce((a,p)=>a+p.price,0));
  $('#basketItems').innerHTML=basket.length?basket.map(p=>'<div class="basket-row"><span>'+p.name+'</span><span>'+moneyText(p.price)+'</span></div>').join(''):'<p class="empty">Savatchangiz hozircha bo‘sh.</p>';
  const got=required.filter(p=>basket.includes(p)).length;$('#progressBar').style.width=(got/required.length*100)+'%';$('#progressText').textContent=got+' / '+required.length+' MAHSULOT';
- $('#missionTitle').textContent=got===5?'Kassaga yo‘l oling':'Mahsulotlarni toping';$('#missionText').textContent=got===5?'Barcha kerakli mahsulotlar savatchada. Kassaga boring.':'Ro‘yxatdagi 5 ta mahsulotni topib, savatchaga soling.';
+ $('#missionTitle').textContent=got===5?'Kassaga yo‘l oling':'Mahsulotlarni toping';$('#missionText').textContent=got===5?'Barcha kerakli mahsulotlar savatchada. Kassaga boring.':'CRAFERS shirinliklarini topib, savatchaga soling. Narxlar demo uchun.';
 }
 function pick(){
  raycaster.setFromCamera(center,camera);const targets=products.filter(p=>!p.taken).map(p=>p.mesh);const hits=raycaster.intersectObjects(targets,true);
@@ -121,7 +132,7 @@ renderer.domElement.addEventListener('pointerdown',e=>{if(locked)return;drag=tru
 addEventListener('pointerup',()=>drag=false);addEventListener('pointermove',e=>{if(!drag||locked)return;yaw-=(e.clientX-lastX)*.004;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-lastY)*.003,-.55,.55);lastX=e.clientX;lastY=e.clientY;});
 addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(e.key.toLowerCase()==='f'&&!e.repeat)interact();});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>{keys.clear();touch.clear();});
 document.querySelectorAll('[data-move]').forEach(b=>{const k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();touch.add(k)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>touch.delete(k)));});
-$('#takeMobile').addEventListener('click',interact);$('#payButton').addEventListener('click',()=>{const total=basket.reduce((a,p)=>a+p.price,0);if(total>money){toast('Byudjet yetarli emas');return;}$('#checkout').hidden=true;toast('Xarid muvaffaqiyatli yakunlandi!');$('#missionTitle').textContent='Ajoyib xarid!';$('#missionText').textContent='Birinchi xaridingiz muvaffaqiyatli yakunlandi.';$('#progressText').textContent='VAZIFA BAJARILDI';$('#progressBar').style.width='100%';$('#cash').textContent='QOLGAN · '+moneyText(money-total);$('#payButton').disabled=true;$('#payButton').textContent='XARID YAKUNLANDI';});
+$('#takeMobile').addEventListener('click',interact);$('#payButton').addEventListener('click',()=>{const total=basket.reduce((a,p)=>a+p.price,0);if(total>money){toast('Byudjet yetarli emas');return;}$('#checkout').hidden=true;toast('Demo xarid yakunlandi! Haqiqiy buyurtma hali ulanmagan.');$('#missionTitle').textContent='Ajoyib xarid!';$('#missionText').textContent='Bu sinov rejimi. Haqiqiy buyurtma va to‘lov keyingi bosqichda ulanadi.';$('#progressText').textContent='VAZIFA BAJARILDI';$('#progressBar').style.width='100%';$('#cash').textContent='QOLGAN · '+moneyText(money-total);$('#payButton').disabled=true;$('#payButton').textContent='DEMO YAKUNLANDI';});
 $('#closeCheckout').addEventListener('click',()=>$('#checkout').hidden=true);
 function isMobile(){return matchMedia('(max-width:700px)').matches;}
 const clock=new THREE.Clock();let elapsed=0;
