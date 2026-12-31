@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=0.5.0" />
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
   </script>
@@ -29,7 +29,7 @@
         <span><b>SHAHRIXON</b><small>LIFE / OPEN WORLD</small></span>
       </a>
       <div class="top-actions">
-        <span class="live-pill"><i></i> WORLD BUILD · 0.4</span><span id="worldTime" class="live-pill">10:00 · KUNDUZ</span>
+        <span class="live-pill"><i></i> WORLD BUILD · 0.5</span><span id="worldTime" class="live-pill">10:00 · KUNDUZ</span>
         <button id="helpButton" class="icon-button" aria-label="Boshqaruv">?</button>
       </div>
     </header>
@@ -47,6 +47,7 @@
       <span class="mission-progress"><i></i> ERKIN SAYR</span>
     </section>
 
+    <div id="vehicleHint" class="vehicle-hint" aria-live="polite" hidden></div>
     <div class="bottom-hint"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span><span>yurish</span><span class="hint-dot">·</span><span class="key">SHIFT</span><span>tezroq</span></div>
 
     <div class="touch-controls" aria-label="Telefon boshqaruvi">
@@ -61,13 +62,13 @@
       <button id="closeHelp" class="close-help" aria-label="Yopish">×</button>
       <span class="eyebrow">BOSHQARUV</span>
       <h2>Kalsavoydan shaharni o‘rganing</h2>
-      <p><b>Kompyuter:</b> W A S D yoki strelkalar bilan yuring. Shift — tezroq yurish. Space — sakrash. C — birinchi/uchinchi shaxs kamerasi. E — yaqin mashinaga chiqish/tushish. Mashinada W/S — yurish va tormoz, A/D — burilish. Sichqoncha bilan kamerani aylantiring.</p>
+      <p><b>Kompyuter:</b> W A S D yoki strelkalar bilan yuring. Shift — tezroq yurish. Space — sakrash. C — birinchi/uchinchi shaxs kamerasi. E — istalgan yaqin mashinaga chiqish/tushish. Mashina yoniga borsangiz ekranda ko‘rsatma chiqadi. Mashinada W/S — yurish va tormoz, A/D — burilish. Sichqoncha bilan kamerani aylantiring.</p>
       <p><b>Telefon:</b> Ekrandagi yo‘nalish tugmalaridan foydalaning. Ekranni surib kamerani aylantiring. Sakrash tugmasi bilan sakrang. Mashinaga yaqinlashib MASHINA tugmasini bosing. Mashinada yo‘nalish tugmalari bilan boshqaring. Kamera rejimini kompyuterda C orqali almashtiring.</p>
       <p class="muted">Bu Shahrixon xaritasining dastlabki o‘yin talqini. Yo‘llar va binolar keyingi bosqichlarda mahalliy suratlar asosida aniqlashtiriladi.</p>
     </div>
 
-    <footer class="footer"><span>SHAHRIXON LIFE</span><span>BUILD 0.4.0 · KALSAVOY WORLD DETAIL</span></footer>
+    <footer class="footer"><span>SHAHRIXON LIFE</span><span>BUILD 0.5.0 · VEHICLE INTERACTION</span></footer>
   </main>
-  <script type="module" src="./src/main.js"></script>
+  <script type="module" src="./src/main.js?v=0.5.0"></script>
 </body>
 </html>
