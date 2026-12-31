@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#101827" />
+  <meta name="description" content="Shahrixon Life — Shahrixon ilhomidagi 3D virtual dunyo." />
+  <title>SHAHRIXON LIFE — 3D Virtual World</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <main id="game">
+    <div id="loading" class="loading">
+      <div class="loading-mark">SL</div>
+      <div class="loading-title">SHAHRIXON LIFE</div>
+      <div class="loading-subtitle">Virtual dunyo yuklanmoqda...</div>
+      <div class="loading-track"><span></span></div>
+    </div>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Shahrixon Life bosh sahifa">
+        <span class="brand-mark">SL</span>
+        <span><b>SHAHRIXON</b><small>LIFE / OPEN WORLD</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="live-pill"><i></i> DEMO 01</span>
+        <button id="helpButton" class="icon-button" aria-label="Boshqaruv">?</button>
+      </div>
+    </header>
+
+    <section class="location-card">
+      <span class="eyebrow">SIZNING JOYLASHUVINGIZ</span>
+      <strong>SHAHRIXON</strong>
+      <span class="location-caption">Virtual markaz · Birinchi hudud</span>
+    </section>
+
+    <section class="mission-card">
+      <span class="mission-kicker">BIRINCHI TOPSHIRIQ</span>
+      <strong>Shaharni kashf eting</strong>
+      <p>Ko‘chalar bo‘ylab sayr qiling va virtual Shahrixonni o‘rganing.</p>
+      <span class="mission-progress"><i></i> ERKIN SAYR</span>
+    </section>
+
+    <div class="bottom-hint"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span><span>yurish</span><span class="hint-dot">·</span><span class="key">SHIFT</span><span>tezroq</span></div>
+
+    <div class="touch-controls" aria-label="Telefon boshqaruvi">
+      <div class="dpad">
+        <button data-move="forward" aria-label="Oldinga">▲</button>
+        <div><button data-move="left" aria-label="Chapga">◀</button><button data-move="back" aria-label="Orqaga">▼</button><button data-move="right" aria-label="O‘ngga">▶</button></div>
+      </div>
+      <button id="runButton" class="run-button">TEZROQ</button>
+    </div>
+
+    <div id="helpPanel" class="help-panel" hidden>
+      <button id="closeHelp" class="close-help" aria-label="Yopish">×</button>
+      <span class="eyebrow">BOSHQARUV</span>
+      <h2>Shahrixonni o‘rganing</h2>
+      <p><b>Kompyuter:</b> W A S D yoki strelkalar bilan yuring. Shift — tezroq yurish. Sichqoncha bilan kamerani aylantiring.</p>
+      <p><b>Telefon:</b> Ekrandagi yo‘nalish tugmalaridan foydalaning. Ekranni surib kamerani aylantiring.</p>
+      <p class="muted">Bu birinchi texnik demo. Keyingi bosqichlarda haqiqiy joylar, transport va topshiriqlar qo‘shiladi.</p>
+    </div>
+
+    <footer class="footer"><span>SHAHRIXON LIFE</span><span>BUILD 0.1.0 · FIRST WALKABLE WORLD</span></footer>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
