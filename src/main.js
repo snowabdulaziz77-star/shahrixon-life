@@ -358,6 +358,26 @@ makeCar(0x315a78,Math.PI/2,.19);
 makeCar(0xb66e48,Math.PI, .21);
 makeCar(0x4a6656,Math.PI*1.5,.17);
 
+// Traffic also travels along the full north/south avenue and east/west cross street.
+function addStreetTraffic(color,axis,lane,position,direction,speed){
+ const before=trafficCars.length;
+ makeCar(color,0,speed);
+ const car=trafficCars[before];
+ car.route=axis;car.lane=lane;car.position=position;car.direction=direction;
+ car.mesh.position.set(axis==='vertical'?lane:position,.02,axis==='vertical'?position:lane);
+ car.mesh.rotation.y=axis==='vertical'?(direction>0?0:Math.PI):(direction>0?Math.PI/2:-Math.PI/2);
+}
+[
+ [0xd8d5ca,'vertical',-2.7,-88,1,8.5],
+ [0x496b83,'vertical',2.7,78,-1,9.2],
+ [0xb66e48,'vertical',-2.7,35,1,7.8],
+ [0x647b59,'vertical',2.7,-42,-1,8.1],
+ [0xe1c16c,'horizontal',-2.7,-82,1,8.2],
+ [0x58677e,'horizontal',2.7,85,-1,8.8],
+ [0x8d5b4b,'horizontal',-2.7,38,1,7.5],
+ [0x4f7d77,'horizontal',2.7,-30,-1,8.0]
+].forEach(args=>addStreetTraffic(...args));
+
 // Crosswalks make the four approaches read clearly as a real junction.
 for(const side of [-1,1]){
  for(let i=0;i<7;i++){
@@ -398,10 +418,11 @@ function makeSign(textLabel,x,z,rotation=0){
  scene.add(boardFront,boardBack);
  cylinder(scene,.09,.12,3.2,mat(0x4d555b),x,1.6,z,8);
 }
-makeSign('SAROY',0,junctionZ-18,0);
-makeSign('ANDIJON',0,junctionZ+18,Math.PI);
-makeSign('VAHIM',18,junctionZ,Math.PI/2);
-makeSign('SHAHRIXON MARKAZI',-18,junctionZ,-Math.PI/2);
+// Direction signs stand beside the junction approaches, clear of the driving lanes.
+makeSign('SAROY',-10.5,junctionZ-18,0);
+makeSign('ANDIJON',-10.5,junctionZ+18,Math.PI);
+makeSign('VAHIM',18,junctionZ-10.5,Math.PI/2);
+makeSign('SHAHRIXON MARKAZI',-18,junctionZ-10.5,-Math.PI/2);
 
 // Raised curb edges and painted edge guides make the main road read as a built street.
 for(const x of [-6.58,6.58]){
@@ -580,6 +601,7 @@ box(player,.24,.13,.38,shoe,-.2,.1,.04);box(player,.24,.13,.38,shoe,.2,.1,.04);
 
 let yaw=0,pitch=.22,dragging=false,lastX=0,lastY=0;
 let firstPerson=true,verticalVelocity=0,grounded=true;
+let drivingVehicle=null,vehicleSpeed=0;
 const keys=new Set(),touchMove=new Set();let running=false;
 const daySky=new THREE.Color(0x9db8ca),nightSky=new THREE.Color(0x101a2b);
 const dayFog=new THREE.Color(0x9db8ca),nightFog=new THREE.Color(0x182337);
@@ -589,7 +611,21 @@ addEventListener('keydown',e=>{
  const key=e.key.toLowerCase();keys.add(key);
  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key))e.preventDefault();
  if(key==='c'&&!e.repeat)firstPerson=!firstPerson;
- if(key===' '&&!e.repeat&&grounded){verticalVelocity=7.2;grounded=false;}
+ if(key==='e'&&!e.repeat){
+  if(drivingVehicle){
+   drivingVehicle=null;vehicleSpeed=0;
+   player.position.set(camera.position.x,0,camera.position.z);
+  }else{
+   let nearest=null,nearestDistance=4.8;
+   for(const car of trafficCars){
+    if(car.route)continue;
+    const d=player.position.distanceTo(car.mesh.position);
+    if(d<nearestDistance){nearest=car;nearestDistance=d;}
+   }
+   if(nearest){drivingVehicle=nearest;vehicleSpeed=0;player.position.copy(nearest.mesh.position);}
+  }
+ }
+ if(key===' '&&!e.repeat&&grounded&&!drivingVehicle){verticalVelocity=7.2;grounded=false;}
  });
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>{keys.clear();touchMove.clear();running=false;dragging=false;});
@@ -647,11 +683,20 @@ function animate(){
   pedestrian.armA.rotation.x=-swing*.65;pedestrian.armB.rotation.x=swing*.65;
  }
  for(const car of trafficCars){
-  car.angle+=car.speed*dt;
-  car.mesh.position.set(Math.sin(car.angle)*10.7,.02,junctionZ+Math.cos(car.angle)*10.7);
-  // Face the tangent of the circular lane rather than pointing away from its centre.
-  car.mesh.rotation.y=car.angle+Math.PI/2;
-  car.wheels.forEach(wheel=>{wheel.rotation.x+=car.speed*10.7/.28*dt;});
+  if(car===drivingVehicle)continue;
+  if(car.route){
+   car.position+=car.direction*car.speed*dt;
+   if(car.position>104)car.position=-104;
+   if(car.position<-104)car.position=104;
+   car.mesh.position.set(car.route==='vertical'?car.lane:car.position,.02,car.route==='vertical'?car.position:car.lane);
+   car.mesh.rotation.y=car.route==='vertical'?(car.direction>0?0:Math.PI):(car.direction>0?Math.PI/2:-Math.PI/2);
+   car.wheels.forEach(wheel=>{wheel.rotation.x+=car.speed/.28*dt;});
+  }else{
+   car.angle+=car.speed*dt;
+   car.mesh.position.set(Math.sin(car.angle)*10.7,.02,junctionZ+Math.cos(car.angle)*10.7);
+   car.mesh.rotation.y=car.angle+Math.PI/2;
+   car.wheels.forEach(wheel=>{wheel.rotation.x+=car.speed*10.7/.28*dt;});
+  }
  }
  const forward=keys.has('w')||keys.has('arrowup')||touchMove.has('forward');
  const back=keys.has('s')||keys.has('arrowdown')||touchMove.has('back');
@@ -660,6 +705,21 @@ function animate(){
  const sprint=running||keys.has('shift');
  let dx=(right?1:0)-(left?1:0),dz=(back?1:0)-(forward?1:0);
  const moving=dx!==0||dz!==0;
+ if(drivingVehicle){
+  const throttle=(forward?1:0)-(back?1:0);
+  const steering=(right?1:0)-(left?1:0);
+  vehicleSpeed=THREE.MathUtils.clamp(vehicleSpeed+throttle*18*dt,-8,22);
+  if(!throttle)vehicleSpeed=THREE.MathUtils.damp(vehicleSpeed,0,1.8,dt);
+  drivingVehicle.mesh.rotation.y-=steering*dt*1.55*Math.sign(vehicleSpeed||1);
+  const heading=drivingVehicle.mesh.rotation.y;
+  drivingVehicle.mesh.position.x+=Math.sin(heading)*vehicleSpeed*dt;
+  drivingVehicle.mesh.position.z+=Math.cos(heading)*vehicleSpeed*dt;
+  drivingVehicle.mesh.position.x=THREE.MathUtils.clamp(drivingVehicle.mesh.position.x,-96,96);
+  drivingVehicle.mesh.position.z=THREE.MathUtils.clamp(drivingVehicle.mesh.position.z,-105,105);
+  drivingVehicle.wheels.forEach(wheel=>{wheel.rotation.x+=vehicleSpeed/.28*dt;});
+  player.position.copy(drivingVehicle.mesh.position);
+  player.position.y=0;
+ }else{
  verticalVelocity-=19.5*dt;
  player.position.y+=verticalVelocity*dt;
  if(player.position.y<=0){player.position.y=0;verticalVelocity=0;grounded=true;}
@@ -690,12 +750,17 @@ function animate(){
   armL.rotation.x=THREE.MathUtils.damp(armL.rotation.x,0,10,dt);
   armR.rotation.x=THREE.MathUtils.damp(armR.rotation.x,0,10,dt);
  }
- player.visible=!firstPerson;
- const desired=firstPerson
-  ? new THREE.Vector3(player.position.x,player.position.y+1.68,player.position.z)
-  : new THREE.Vector3(player.position.x+Math.sin(yaw)*8.5,player.position.y+4.5+pitch*3,player.position.z+Math.cos(yaw)*8.5);
+ }
+ player.visible=!firstPerson&&!drivingVehicle;
+ const desired=drivingVehicle
+  ? new THREE.Vector3(drivingVehicle.mesh.position.x-Math.sin(drivingVehicle.mesh.rotation.y)*8,drivingVehicle.mesh.position.y+5,drivingVehicle.mesh.position.z-Math.cos(drivingVehicle.mesh.rotation.y)*8)
+  : firstPerson
+   ? new THREE.Vector3(player.position.x,player.position.y+1.68,player.position.z)
+   : new THREE.Vector3(player.position.x+Math.sin(yaw)*8.5,player.position.y+4.5+pitch*3,player.position.z+Math.cos(yaw)*8.5);
  camera.position.lerp(desired,1-Math.exp(-8*dt));
- if(firstPerson){
+ if(drivingVehicle){
+  camera.lookAt(drivingVehicle.mesh.position.x,drivingVehicle.mesh.position.y+1,drivingVehicle.mesh.position.z);
+ }else if(firstPerson){
   camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=-pitch;
  }else{
   camera.lookAt(player.position.x,player.position.y+1.2,player.position.z);
