@@ -41,7 +41,7 @@ function makeProduct(p){
  if(main){main.position.y=.45;main.castShadow=true;g.add(main);}
  if(p.shape!=='round'&&p.shape!=='banana')box(g,.49,.035,.34,mat(0xf3ead7),0,.45,.175,false);
  const base=new THREE.Mesh(new THREE.CircleGeometry(.43,24),new THREE.MeshBasicMaterial({color:p.required?0xd7ff79:0xffffff,transparent:true,opacity:.0}));base.rotation.x=-Math.PI/2;base.position.y=.04;g.add(base);
- g.position.set(p.x,0,p.z);scene.add(g);p.group=g;p.mesh=main||g;p.taken=false;products.push(p);
+ g.position.set(p.x,1.12,p.z);scene.add(g);p.group=g;p.mesh=main||g;p.taken=false;products.push(p);
 }
 const shelfXs=[-11,-5,1,7];for(const x of shelfXs){
  const rack=new THREE.Group();rack.position.set(x,0,-8.4);scene.add(rack);
@@ -51,15 +51,50 @@ const shelfXs=[-11,-5,1,7];for(const x of shelfXs){
  box(rack,5.25,.12,.12,green,0,3.6,0);
 }
 productData.forEach(makeProduct);
+// Shopper collision: walk in the aisles, never through the racks.
+for(const x of shelfXs) colliders.push({x,z:-8.4,w:5.55,d:3.65});
+// Suspended aisle headers and luminous shelf-edge rails.
+const aisleNames=['SUT MAHSULOTLARI','NON & PISHIRIQ','ICHIMLIKLAR','SHIRINLIKLAR'];
+shelfXs.forEach((x,i)=>{
+ const header=new THREE.Group();header.position.set(x,4.25,-6.35);scene.add(header);
+ box(header,4.9,.68,.16,green,0,0,0);
+ const c=document.createElement('canvas');c.width=900;c.height=150;const ctx=c.getContext('2d');
+ ctx.fillStyle='#244632';ctx.fillRect(0,0,900,150);ctx.fillStyle='#d7ff79';ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.fillText(aisleNames[i],450,94);
+ const tx=new THREE.CanvasTexture(c);const board=new THREE.Mesh(new THREE.PlaneGeometry(4.7,.58),new THREE.MeshBasicMaterial({map:tx}));board.position.z=.09;header.add(board);
+ box(scene,5.05,.045,.055,lime,x,1.32,-6.91,false);
+});
+// Glass-front refrigerated section with cool lighting and stocked shelves.
+const fridge=new THREE.Group();fridge.position.set(14,0,-11);scene.add(fridge);
+box(fridge,4.6,3.8,1.15,dark,0,1.9,0);
+for(let i=0;i<3;i++){
+ box(fridge,1.38,3.25,.08,mat(0x9bc8ca,.18,.25),-1.48+i*1.48,1.92,.61);
+ const glow=new THREE.PointLight(0xa8e5e8,5,4);glow.position.set(-1.48+i*1.48,2,-.3);fridge.add(glow);
+}
+for(let i=0;i<8;i++)box(fridge,.22,.48,.2,mat([0xe7c85e,0x78b8d1,0xf0eee2,0xc96b53][i%4]),-1.65+(i%4)*1.08,.7+Math.floor(i/4)*1.15,.36);
 // Fresh produce display at the entrance side.
 const produce= new THREE.Group();produce.position.set(-12,0,3);scene.add(produce);box(produce,4,.65,2.2,wood,0,.35,0);box(produce,4,.12,2.2,green,0,.72,0);
 for(let i=0;i<18;i++){const a=new THREE.Mesh(new THREE.SphereGeometry(.25,14,12),mat([0xd94d39,0xe2bd38,0x6a9b4f][i%3]));a.position.set(-1.65+(i%6)*.65,.98+Math.floor(i/6)*.12,(i%2)*.55-.25);a.castShadow=true;produce.add(a);}
 const checkout=new THREE.Group();checkout.position.set(11,0,5);scene.add(checkout);box(checkout,5,.95,1.7,dark,0,.48,0);box(checkout,3.1,.08,1.45,metal,-.3,1,0);box(checkout,1.1,.85,.85,green,1.65,.85,-.05);box(checkout,.75,.08,.5,mat(0x9fe0a4),1.65,1.32,-.05);box(checkout,.8,.08,.6,mat(0x202c25),-1.3,1.1,-.2);const till=box(checkout,.7,.45,.45,mat(0x252e2a),-1.3,1.35,-.2);
 const cashierSign=new THREE.Mesh(new THREE.PlaneGeometry(3.6,.65),new THREE.MeshBasicMaterial({color:0x244632}));cashierSign.position.set(0,2.15,-.1);checkout.add(cashierSign);
 const cashierCanvas=document.createElement('canvas');cashierCanvas.width=512;cashierCanvas.height=100;const cc=cashierCanvas.getContext('2d');cc.fillStyle='#244632';cc.fillRect(0,0,512,100);cc.fillStyle='#d7ff79';cc.font='bold 48px Arial';cc.textAlign='center';cc.fillText('KASSA  ·  CHECKOUT',256,66);cashierSign.material.map=new THREE.CanvasTexture(cashierCanvas);cashierSign.material.needsUpdate=true;
+// A friendly 3D cashier behind the checkout counter.
+const cashier=new THREE.Group();cashier.position.set(12.1,0,3.1);scene.add(cashier);
+const skin=mat(0xc99170),uniform=mat(0x315a42),apron=mat(0xd7ff79);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.62,4,10),uniform);torso.position.y=1.12;cashier.add(torso);
+box(cashier,.43,.56,.12,apron,0,1.08,.25);
+const face=new THREE.Mesh(new THREE.SphereGeometry(.23,20,16),skin);face.position.y=1.72;cashier.add(face);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.235,18,12,0,Math.PI*2,0,Math.PI*.52),mat(0x30271f));hair.position.y=1.82;cashier.add(hair);
+for(const x of [-.39,.39]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.52,4,8),uniform);arm.position.set(x,1.12,.02);arm.rotation.z=x<0?-.18:.18;cashier.add(arm);}
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,10);
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.65,4,8),mat(0x314458));body.position.y=1.05;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.2,16,14),mat(0xc68f6a));head.position.y=1.65;player.add(head);
 let yaw=0,pitch=0,locked=false,drag=false,lastX=0,lastY=0;const keys=new Set(),touch=new Set();const raycaster=new THREE.Raycaster();raycaster.far=3.3;const center=new THREE.Vector2(0,0);
+// Shopping trolley stays in the foreground, attached to the first-person camera.
+const trolley=new THREE.Group();camera.add(trolley);trolley.position.set(0,-.94,-1.55);
+const wire=mat(0x9ba79e,.32,.72),rubber=mat(0x202722,.85);
+const tray=new THREE.Mesh(new THREE.BoxGeometry(.9,.52,.7),new THREE.MeshStandardMaterial({color:0x91a69a,wireframe:true,transparent:true,opacity:.9}));tray.position.set(0,.15,0);trolley.add(tray);
+for(const x of [-.48,.48])for(const z of [-.36,.36]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.055,14),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x,-.18,z);trolley.add(wheel);}
+for(const x of [-.42,.42]){const bar=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.85,8),wire);bar.position.set(x,.18,-.38);trolley.add(bar);}
+const handle=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.92,10),green);handle.rotation.z=Math.PI/2;handle.position.set(0,.52,-.38);trolley.add(handle);
 const basket=[];const required=productData.filter(p=>p.required);const money=250000;
 const moneyText=n=>Math.round(n).toLocaleString('uz-UZ')+' so‘m';
 const $=s=>document.querySelector(s);
@@ -95,10 +130,10 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  let dx=(right?1:0)-(left?1:0),dz=(back?1:0)-(forward?1:0);if(dx||dz){const l=Math.hypot(dx,dz);dx/=l;dz/=l;const speed=(keys.has('shift')?5.1:3.25)*dt,s=Math.sin(yaw),c=Math.cos(yaw);const nx=player.position.x+(dx*c+dz*s)*speed,nz=player.position.z+(dz*c-dx*s)*speed;
  const blocked=colliders.some(b=>Math.abs(nx-b.x)<b.w/2+.35&&Math.abs(nz-b.z)<b.d/2+.35);if(!blocked){player.position.x=THREE.MathUtils.clamp(nx,-16,16);player.position.z=THREE.MathUtils.clamp(nz,-24,14);}else{if(!colliders.some(b=>Math.abs(nx-b.x)<b.w/2+.35&&Math.abs(player.position.z-b.z)<b.d/2+.35))player.position.x=nx;if(!colliders.some(b=>Math.abs(player.position.x-b.x)<b.w/2+.35&&Math.abs(nz-b.z)<b.d/2+.35))player.position.z=nz;}}
  player.position.x=THREE.MathUtils.clamp(player.position.x,-16,16);player.position.z=THREE.MathUtils.clamp(player.position.z,-24,14);
- camera.position.set(player.position.x,1.68,player.position.z);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+ camera.position.set(player.position.x,1.68,player.position.z);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;trolley.rotation.y=.018*Math.sin(elapsed*2.2);cashier.rotation.y=.035*Math.sin(elapsed*1.4);cashier.position.y=.018*Math.sin(elapsed*2.5);
  const closeCash=Math.hypot(player.position.x-11,player.position.z-5)<4.3;const looking=nearProduct();const prompt=$('#prompt');if(closeCash){prompt.style.display='block';prompt.textContent='F  ·  KASSAGA BORISH';}else if(looking){prompt.style.display='block';prompt.textContent='F  ·  MAHSULOTNI OLISH';}else{prompt.style.display='none';}
  // Gentle product shelf glints.
- products.forEach((p,i)=>{if(!p.taken&&p.group.visible){p.group.position.y=.025*Math.sin(elapsed*2+i);}});
+ products.forEach((p,i)=>{if(!p.taken&&p.group.visible){p.group.position.y=1.12+.025*Math.sin(elapsed*2+i);}});
  renderer.render(scene,camera);
 }
 animate();updateUI();setTimeout(()=>$('#loading').classList.add('hide'),700);setTimeout(()=>$('#loading').remove(),1300);
