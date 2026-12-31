@@ -526,7 +526,8 @@ for(let i=0;i<42;i++){
 }
 for(let z=-88;z<=88;z+=22){
  const cover=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.035,32),manholeMat);
- // Cylinder axis stays vertical so the cover lies flat on the asphalt.cover.position.set(4.9,.075,z);cover.receiveShadow=true;scene.add(cover);
+ // Cylinder axis stays vertical so the cover lies flat on the asphalt.
+  cover.position.set(4.9,.075,z);cover.receiveShadow=true;scene.add(cover);
  for(let k=0;k<8;k++){
   const a=k*Math.PI/4;
   const slot=box(scene,.24,.012,.035,mat(0x252d33),4.9+Math.cos(a)*.2,.098,z+Math.sin(a)*.2,false);
