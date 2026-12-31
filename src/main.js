@@ -525,7 +525,10 @@ for(let i=0;i<42;i++){
 }
 for(let z=-88;z<=88;z+=22){
  const cover=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.035,32),manholeMat);
- // Cylinder axis stays vertical so the cover lies flat on the asphalt.cover.position.set(4.9,.075,z);cover.receiveShadow=true;scene.add(cover);
+ // Cylinder axis stays vertical so the cover lies flat on the asphalt.
+ cover.position.set(4.9,.075,z);cover.receiveShadow=true;cover.castShadow=true;scene.add(cover);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.43,.045,8,32),mat(0x858b8e,.72,.35));
+ rim.rotation.x=Math.PI/2;rim.position.set(4.9,.095,z);rim.castShadow=true;scene.add(rim);
  for(let k=0;k<8;k++){
   const a=k*Math.PI/4;
   const slot=box(scene,.24,.012,.035,mat(0x252d33),4.9+Math.cos(a)*.2,.098,z+Math.sin(a)*.2,false);
