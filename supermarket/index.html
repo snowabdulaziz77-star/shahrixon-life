@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101713"><title>MARKET DAY — Supermarket Simulator</title>
+<link rel="stylesheet" href="./style.css?v=1.0.0">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="game">
+ <div id="loading"><div class="load-brand">M<span>·</span>D</div><b>MARKET DAY</b><small>SUPERMARKET SIMULATOR</small><div class="load-line"><i></i></div></div>
+ <div id="crosshair"></div>
+ <header class="top"><div class="brand"><span class="brand-icon">M</span><span><b>MARKET DAY</b><small>FRESH MARKET EXPERIENCE</small></span></div><div class="top-right"><span class="open-pill"><i></i> DO‘KON OCHIQ</span><span class="cash" id="cash">BYUDJET · 250 000 so‘m</span></div></header>
+ <section class="mission"><small>BUGUNGI VAZIFA</small><b id="missionTitle">Xaridni boshlang</b><span id="missionText">Ro‘yxatdagi mahsulotlarni toping va savatchaga soling.</span><div class="progress"><i id="progressBar"></i></div><small id="progressText">0 / 5 MAHSULOT</small></section>
+ <div class="right-panel"><div class="panel-title">SAVATCHA <span id="basketCount">0</span></div><div id="basketItems"><p class="empty">Savatchangiz hozircha bo‘sh.</p></div><div class="basket-total"><span>JAMI</span><b id="basketTotal">0 so‘m</b></div><div class="basket-note">Kassaga boring va xaridni yakunlang.</div></div>
+ <div id="toast" role="status"></div>
+ <div class="bottom"><span><kbd>W A S D</kbd> yurish</span><span><kbd>SHIFT</kbd> tez yurish</span><span><kbd>F</kbd> olish</span><span><kbd>鼠</kbd> kamerani aylantirish</span></div>
+ <div class="mobile" id="mobile"><div class="pad"><button data-move="forward">▲</button><div><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div></div><button id="takeMobile" class="take">OLISH · F</button></div>
+ <div id="prompt"></div>
+ <div id="checkout" class="modal" hidden><div class="modal-card"><div class="check-mark">✓</div><small>MARKET DAY · KASSA</small><h1>Xaridni yakunlash</h1><p id="checkoutSummary">Mahsulotlaringiz tayyor.</p><div class="checkout-total"><span>TO‘LOV</span><b id="checkoutTotal">0 so‘m</b></div><button id="payButton">TO‘LOVNI TASDIQLASH</button><button id="closeCheckout" class="secondary">DAVOM ETISH</button></div></div>
+ <div id="help"><span>WASD · YURISH</span><span>F · MAHSULOT OLISH</span><span>KASSA · TO‘LOV</span></div>
+</div>
+<script type="module" src="./game.js?v=1.0.0"></script>
+</body></html>
