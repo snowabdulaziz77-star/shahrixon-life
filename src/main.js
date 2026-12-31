@@ -76,6 +76,9 @@ function cylinder(parent,rt,rb,h,m,x,y,z,n=24){
 }
 box(scene,280,.2,280,ground,0,-.16,0,false);
 
+// Kalsavoy intersection anchor. Declare before any road markings use it.
+const junctionZ=-18;
+
 // Shahrixon main avenue — north/south road.
 box(scene,13,.12,210,road,0,-.02,0,false);
 box(scene,2,.16,210,sidewalk,-7.5,.02,0,false);
@@ -87,7 +90,6 @@ for(const z of [junctionZ-14.2,junctionZ+14.2])box(scene,5.2,.035,.28,white,0,.0
 for(const x of [-14.2,14.2])box(scene,.28,.035,5.2,white,x,.075,junctionZ,false);
 
 // Four-way cross street through the central roundabout.
-const junctionZ=-18;
 box(scene,190,.12,13,road,0,-.02,junctionZ,false);
 box(scene,190,.16,2,sidewalk,0,.02,junctionZ-7.5,false);
 box(scene,190,.16,2,sidewalk,0,.02,junctionZ+7.5,false);
@@ -269,19 +271,36 @@ const trafficCars=[];
 function makeCar(color,angle,speed){
  const g=new THREE.Group();
  const wheels=[];
- const paint=mat(color,.34),glass=mat(0x9db9c8,.22),rubber=mat(0x171b20);
- box(g,1.65,.58,3.15,paint,0,.58,0);
- box(g,1.28,.62,1.55,glass,0,1.12,-.12);
- box(g,1.72,.12,1.05,paint,0,.93,.78);
- for(const x of [-.86,.86])for(const z of [-.98,.98]){
-  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.16,24),rubber);
-  wheel.rotation.z=Math.PI/2;wheel.position.set(x,.32,z);g.add(wheel);wheels.push(wheel);
+ const paint=new THREE.MeshPhysicalMaterial({color,roughness:.29,metalness:.28,clearcoat:.8,clearcoatRoughness:.2});
+ const glass=new THREE.MeshPhysicalMaterial({color:0x9db9c8,roughness:.14,metalness:.1,transparent:true,opacity:.9});
+ const rubber=mat(0x171b20,.98),chrome=mat(0xaeb9c1,.28,.72);
+ // Main body with sculpted cabin, bumpers and side glass.
+ box(g,1.72,.55,3.35,paint,0,.58,0);
+ box(g,1.45,.16,2.45,paint,0,.88,-.03);
+ box(g,1.34,.62,1.72,glass,0,1.16,-.18);
+ box(g,1.18,.08,1.58,paint,0,1.48,-.18);
+ for(const side of [-1,1]){
+  box(g,.055,.5,1.5,chrome,side*.69,1.16,-.18);
+  box(g,.08,.1,2.2,chrome,side*.87,.52,0);
+  box(g,.18,.16,.38,paint,side*.9,1.02,.65);
+  box(g,.18,.16,.38,paint,side*.9,1.02,-.65);
  }
- const headlight=mat(0xffe6a8,.25),tail=mat(0xc84c42,.3);
- for(const x of [-.55,.55]){
-  box(g,.28,.16,.06,headlight,x,.62,1.59);
-  box(g,.25,.15,.06,tail,x,.62,-1.59);
+ box(g,1.75,.14,.12,chrome,0,.38,1.7);
+ box(g,1.75,.14,.12,chrome,0,.38,-1.7);
+ box(g,1.3,.1,.05,mat(0x1b222a),0,.55,1.73);
+ for(const x of [-.62,.62]){
+  box(g,.3,.15,.07,mat(0xffedbd,.22),x,.65,1.7);
+  box(g,.26,.14,.07,mat(0xc7473d,.25),x,.65,-1.7);
  }
+ for(const x of [-.9,.9])for(const z of [-1.05,1.05]){
+  const tire=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.2,32),rubber);
+  tire.rotation.z=Math.PI/2;tire.position.set(x,.34,z);tire.castShadow=true;g.add(tire);wheels.push(tire);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.212,24),chrome);
+  hub.rotation.z=Math.PI/2;hub.position.copy(tire.position);g.add(hub);
+ }
+ // Small mirrors and a readable rear plate.
+ for(const x of [-.82,.82])box(g,.16,.12,.22,paint,x,1.12,.53);
+ box(g,.48,.18,.035,mat(0xe6e8e5),0,.58,-1.73);
  scene.add(g);trafficCars.push({mesh:g,angle,speed,wheels});
 }
 makeCar(0xe8e4d9,0,.23);
@@ -321,14 +340,29 @@ function makeSign(textLabel,x,z,rotation=0){
  ctx.fillStyle='#fff5df';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.fillText(textLabel,256,65);
  const tex=new THREE.CanvasTexture(canvas);
- const board=new THREE.Mesh(new THREE.PlaneGeometry(7,1.75),new THREE.MeshStandardMaterial({map:tex,side:THREE.DoubleSide}));
- board.position.set(x,4.3,z);board.rotation.y=rotation;scene.add(board);
+ const signMaterial=new THREE.MeshStandardMaterial({map:tex,roughness:.72});
+ const boardFront=new THREE.Mesh(new THREE.PlaneGeometry(7,1.75),signMaterial);
+ const boardBack=new THREE.Mesh(new THREE.PlaneGeometry(7,1.75),signMaterial.clone());
+ board.position.set(x,4.3,z);
+ boardFront.position.copy(board.position);boardFront.rotation.y=rotation;
+ boardBack.position.copy(board.position);boardBack.rotation.y=rotation+Math.PI;
+ scene.add(boardFront,boardBack);
  cylinder(scene,.09,.12,3.2,mat(0x4d555b),x,1.6,z,8);
 }
 makeSign('SAROY',0,junctionZ-18,0);
 makeSign('ANDIJON',0,junctionZ+18,Math.PI);
 makeSign('VAHIM',18,junctionZ,Math.PI/2);
 makeSign('SHAHRIXON MARKAZI',-18,junctionZ,-Math.PI/2);
+
+// Raised curb edges and painted edge guides make the main road read as a built street.
+for(const x of [-6.58,6.58]){
+ box(scene,.16,.22,210,sidewalk,x,.06,0,false);
+ box(scene,.12,.025,206,mat(0xe4dfd2),x*0.965,.08,0,false);
+}
+for(const z of [junctionZ-6.58,junctionZ+6.58]){
+ box(scene,190,.22,.16,sidewalk,0,.06,z,false);
+ box(scene,186,.025,.12,mat(0xe4dfd2),0,.08,z,false);
+}
 
 // Simple traffic props and roadside details.
 for(const side of [-1,1]){
@@ -339,6 +373,21 @@ for(const side of [-1,1]){
 }
 for(let z=-100;z<100;z+=14){
  box(scene,.13,.025,4.5,mat(0xe7dfc9),0,.06,z,false);
+}
+
+// Background city silhouettes: distant blocks create a layered skyline instead of an empty horizon.
+const distantPalette=[0xb9b8ad,0xc9c1b1,0xaebcb9,0xd1c5b3];
+for(let i=0;i<24;i++){
+ const side=i%2===0?-1:1;
+ const z=-112+Math.floor(i/2)*18;
+ const w=9+(i%4)*2.5,h=10+(i%5)*2.6,d=8+(i%3)*2;
+ const tower=box(scene,w,h,d,mat(distantPalette[i%distantPalette.length]),side*(34+(i%3)*9),h/2-.02,z,false);
+ tower.castShadow=false;
+ for(let floor=2;floor<h-1;floor+=2.8){
+  for(let win=-w/2+1;win<w/2-1;win+=2.6){
+   box(scene,.9,.95,.035,mat(0x66818a,.34,.08),tower.position.x+win,floor,z+d/2+.03,false);
+  }
+ }
 }
 
 // Player character.
