@@ -415,6 +415,48 @@ makePedestrian(-7.35,12,1,0x627d62,0);
 makePedestrian(7.35,56,-1,0x7d637b,0);
 makePedestrian(-7.35,88,-1,0x92734f,0);
 
+// Street infrastructure: utility poles, overhead cables, benches and planted corners.
+const poleMat=mat(0x59636a,.82),wireMat=new THREE.LineBasicMaterial({color:0x303a43,transparent:true,opacity:.72});
+for(const side of [-1,1]){
+ const polePoints=[];
+ for(let z=-88;z<=88;z+=44){
+  const x=side*11.2;
+  cylinder(scene,.12,.16,7.2,poleMat,x,3.6,z,10);
+  box(scene,1.8,.12,.12,poleMat,x,6.65,z,false);
+  for(const dx of [-.72,0,.72]){
+   const insulator=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),mat(0x343d45));
+   insulator.position.set(x+dx,6.48,z);scene.add(insulator);
+  }
+  polePoints.push(new THREE.Vector3(x,6.55,z));
+  // Small reflective road-side bollards.
+  const bollard=cylinder(scene,.075,.11,.82,mat(0x4d5960),side*6.15,.41,z+7,10);
+  const band=cylinder(scene,.078,.078,.12,mat(0xe8dfc9),side*6.15,.66,z+7,10);
+ }
+ for(let i=0;i<polePoints.length-1;i++){
+  const a=polePoints[i],b=polePoints[i+1];
+  const curve=new THREE.QuadraticBezierCurve3(a,new THREE.Vector3(a.x,6.12,(a.z+b.z)/2),b);
+  const cable=new THREE.Mesh(new THREE.TubeGeometry(curve,18,.018,5,false),wireMat);scene.add(cable);
+ }
+}
+// Public-space seating and planted beds near the centre-side sidewalks.
+function makeBench(x,z,rotation=0){
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;scene.add(g);
+ const wood=mat(0x866044,.88),metal=mat(0x3f4b52,.72,.35);
+ box(g,1.9,.13,.52,wood,0,.62,0);box(g,1.9,.13,.52,wood,0,1.02,-.2);
+ for(const px of [-.72,.72]){box(g,.12,.58,.12,metal,px,.31,-.08);box(g,.12,.58,.12,metal,px,.31,.28);}
+}
+makeBench(-10.1,-42,Math.PI/2);makeBench(10.1,30,-Math.PI/2);
+function makePlanter(x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ box(g,2.1,.48,1.15,mat(0x9b9486),0,.24,0);
+ const soil=new THREE.Mesh(new THREE.BoxGeometry(1.92,.12,.98),mat(0x514d3e));soil.position.y=.51;g.add(soil);
+ for(let i=0;i<5;i++){
+  const shrub=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),green);
+  shrub.position.set(-.72+i*.36,.78,0);shrub.scale.set(1,.8,1);shrub.castShadow=true;g.add(shrub);
+ }
+}
+makePlanter(-9.8,-10);makePlanter(9.8,-26);
+
 // Player character.
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,5);
 const bodyMat=mat(0x30394b),skin=mat(0xc68f6a),pants=mat(0x202b39),shoe=mat(0x111820);
@@ -439,6 +481,8 @@ addEventListener('keydown',e=>{
  if(key===' '&&!e.repeat&&grounded){verticalVelocity=7.2;grounded=false;}
  });
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+addEventListener('blur',()=>{keys.clear();touchMove.clear();running=false;dragging=false;});
+renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
 renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;yaw-=(e.clientX-lastX)*.006;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-lastY)*.003,-.05,.65);lastX=e.clientX;lastY=e.clientY;});
 renderer.domElement.addEventListener('pointerup',()=>dragging=false);
