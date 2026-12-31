@@ -687,8 +687,9 @@ function animate(){
   armL.rotation.x=THREE.MathUtils.damp(armL.rotation.x,0,10,dt);
   armR.rotation.x=THREE.MathUtils.damp(armR.rotation.x,0,10,dt);
  }
+ player.visible=!firstPerson;
  const desired=firstPerson
-  ? new THREE.Vector3(player.position.x,player.position.y+2.05,player.position.z)
+  ? new THREE.Vector3(player.position.x,player.position.y+1.68,player.position.z)
   : new THREE.Vector3(player.position.x+Math.sin(yaw)*8.5,player.position.y+4.5+pitch*3,player.position.z+Math.cos(yaw)*8.5);
  camera.position.lerp(desired,1-Math.exp(-8*dt));
  if(firstPerson){
