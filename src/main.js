@@ -643,6 +643,8 @@ jumpButton?.addEventListener('pointerdown',e=>{e.preventDefault();if(grounded){v
 const runButton=document.querySelector('#runButton');
 runButton.addEventListener('pointerdown',()=>running=true);
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>runButton.addEventListener(ev,()=>running=false));
+const vehicleButton=document.querySelector('#vehicleButton');
+vehicleButton?.addEventListener('click',()=>{dispatchEvent(new KeyboardEvent('keydown',{key:'e'}));dispatchEvent(new KeyboardEvent('keyup',{key:'e'}));});
 document.querySelector('#helpButton').addEventListener('click',()=>document.querySelector('#helpPanel').hidden=false);
 document.querySelector('#closeHelp').addEventListener('click',()=>document.querySelector('#helpPanel').hidden=true);
 
