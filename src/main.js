@@ -226,7 +226,57 @@ function makeBuilding(x,z,w,d,h,color,seed=1,front='z'){
   box(g,2.25,2.4,.1,glassMat,-w*.28,1.28,d/2+.22,false);
   box(g,.12,2.45,.12,trimMat,-w*.28,1.28,d/2+.29,false);
  }
- // Ground-floor shop awning and facade plinth.
+ // Architectural identity pass: varied Uzbek street-front details.
+ // A restrained tile band, entrance canopy and facade plaques make each block less generic.
+ const tileBand=mat(seed%2?0x47736f:0x9a7658,.72);
+ if(front==='z'){
+  box(g,w+.04,.34,.12,tileBand,0,4.05,d/2+.105,false);
+  for(let k=-w/2+.45;k<w/2-.3;k+=.62){
+   const tile=box(g,.42,.23,.035,mat((Math.floor(Math.abs(k*10))+seed)%2?0xd7c49c:0x6c9184),k,4.05,d/2+.18,false);
+   tile.rotation.z=((Math.floor(k*10)+seed)%3-1)*.035;
+  }
+  // Select buildings receive a proper shallow balcony with balusters.
+  if(seed%3===0 && h>8){
+   const bx=w*.2,by=Math.min(h-2.1,5.9),bz=d/2+.58;
+   box(g,Math.min(3.8,w*.48),.16,.92,roofMat,bx,by-.82,bz,false);
+   box(g,Math.min(3.8,w*.48),.12,.1,facadeTrim,bx,by-.2,bz+.43,false);
+   for(let rail=-1.45;rail<=1.46;rail+=.36){
+    box(g,.055,.62,.055,facadeTrim,bx+rail,by-.5,bz+.43,false);
+   }
+   box(g,.12,.72,.12,facadeTrim,bx-1.65,by-.5,bz+.43,false);
+   box(g,.12,.72,.12,facadeTrim,bx+1.65,by-.5,bz+.43,false);
+  }
+  // Traditional courtyard-inspired arched entry surround on alternating homes.
+  if(seed%4===1){
+   const gateX=w*.29,gateZ=d/2+.2;
+   box(g,2.9,2.95,.28,mat(0x9b8064),gateX,1.48,gateZ,false);
+   box(g,2.48,2.62,.12,mat(0x293b46),gateX,1.36,gateZ+.18,false);
+   box(g,2.7,.16,.2,facadeTrim,gateX,2.9,gateZ+.22,false);
+   for(const gx of [-1.25,1.25]){
+    box(g,.13,2.65,.18,facadeTrim,gateX+gx,1.34,gateZ+.24,false);
+   }
+  }
+  // A small, locally worded shop fascia; labels are generic so no business is misrepresented.
+  if(seed%2===0){
+   const plaque=document.createElement('canvas');plaque.width=512;plaque.height=112;
+   const pc=plaque.getContext('2d');pc.fillStyle='#294b4b';pc.fillRect(0,0,512,112);
+   pc.strokeStyle='#d8c7a4';pc.lineWidth=7;pc.strokeRect(6,6,500,100);
+   pc.fillStyle='#fff0d5';pc.font='bold 38px Arial';pc.textAlign='center';pc.textBaseline='middle';
+   pc.fillText(seed%4===0?'OILAVIY DO‘KON':seed%3===0?'SAVDO':'MAHALLIY DO‘KON',256,57);
+   const plaqueTexture=new THREE.CanvasTexture(plaque);plaqueTexture.colorSpace=THREE.SRGBColorSpace;
+   const plaqueMesh=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(4.8,w*.72),.92),new THREE.MeshStandardMaterial({map:plaqueTexture,roughness:.8}));
+   plaqueMesh.position.set(0,3.55,d/2+.51);g.add(plaqueMesh);
+  }
+ }else{
+  box(g,.12,.34,d+.04,tileBand,w/2+.105,4.05,0,false);
+  if(seed%3===0 && h>8){
+   const bz=w/2+.58,by=Math.min(h-2.1,5.9);
+   box(g,.92,.16,Math.min(3.8,d*.48),roofMat,bz,by-.82,0,false);
+   box(g,.1,.12,Math.min(3.8,d*.48),facadeTrim,bz+.43,by-.2,0,false);
+   for(let rail=-1.45;rail<=1.46;rail+=.36)box(g,.055,.62,.055,facadeTrim,bz+.43,by-.5,rail,false);
+  }
+ }
+\n // Ground-floor shop awning and facade plinth.
  if(front==='z'){
   box(g,w*.82,.16,.72,mat(seed%2?0x657f78:0x9b765e),0,3.05,d/2+.38);
   box(g,w+.12,.32,.16,shadowMat,0,.32,d/2+.08);
@@ -414,6 +464,13 @@ makePedestrian(7.35,-48,-1,0x9a765b,0);
 makePedestrian(-7.35,12,1,0x627d62,0);
 makePedestrian(7.35,56,-1,0x7d637b,0);
 makePedestrian(-7.35,88,-1,0x92734f,0);
+makePedestrian(7.35,-88,1,0x5c7185,0);
+makePedestrian(-7.35,-30,-1,0x8b6d53,0);
+makePedestrian(7.35,-5,1,0x657e69,0);
+makePedestrian(-7.35,38,1,0x7c6478,0);
+makePedestrian(7.35,76,-1,0x9b7957,0);
+makePedestrian(-7.35,65,-1,0x4e7180,0);
+
 
 // Street infrastructure: utility poles, overhead cables, benches and planted corners.
 const poleMat=mat(0x59636a,.82),wireMat=new THREE.LineBasicMaterial({color:0x303a43,transparent:true,opacity:.72});
@@ -457,7 +514,58 @@ function makePlanter(x,z){
 }
 makePlanter(-9.8,-10);makePlanter(9.8,-26);
 
-// Player character.
+// Street-surface detail: restrained repairs, utility covers and reflective lane studs.
+const repairMat=mat(0x454b50,.98),manholeMat=mat(0x596067,.9,.22),studMat=mat(0xe6d9b9,.42,.12);
+let roadSeed=73;
+const roadRand=()=>{roadSeed=(roadSeed*1664525+1013904223)>>>0;return roadSeed/4294967296;};
+for(let i=0;i<42;i++){
+ const z=-98+roadRand()*196,side=roadRand()>.5?1:-1;
+ const patch=box(scene,.35+roadRand()*1.7,.012,.18+roadRand()*.9,repairMat,side*(1.2+roadRand()*4.5),.052,z,false);
+ patch.rotation.y=(roadRand()-.5)*.12;
+}
+for(let z=-88;z<=88;z+=22){
+ const cover=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.035,32),manholeMat);
+ // Cylinder axis stays vertical so the cover lies flat on the asphalt.cover.position.set(4.9,.075,z);cover.receiveShadow=true;scene.add(cover);
+ for(let k=0;k<8;k++){
+  const a=k*Math.PI/4;
+  const slot=box(scene,.24,.012,.035,mat(0x252d33),4.9+Math.cos(a)*.2,.098,z+Math.sin(a)*.2,false);
+  slot.rotation.y=-a;
+ }
+}
+for(let z=-96;z<=96;z+=8){
+ for(const x of [-5.9,5.9]){
+  const stud=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),studMat);
+  stud.position.set(x,.13,z);stud.scale.y=.35;scene.add(stud);
+ }
+}
+// Small residential courtyards and walls add a recognisable Fergana Valley street rhythm.
+function makeCourtyard(x,z,rotation=0,paintColor=0xd8c8ad){
+ const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=rotation;scene.add(group);
+ const wall=mat(paintColor,.9),gate=mat(0x5d716c,.78),cap=mat(0xb7a58a,.85);
+ box(group,8.2,2.25,.28,wall,0,1.12,0);
+ box(group,8.35,.16,.42,cap,0,2.28,0);
+ box(group,2.1,2.05,.18,gate,0,1.02,.18);
+ for(const side of [-1,1]){
+  box(group,2.8,2.25,.28,wall,side*5.5,1.12,0);
+  box(group,2.9,.16,.42,cap,side*5.5,2.28,0);
+  const post=cylinder(group,.12,.15,2.65,cap,side*4.25,1.32,.02,10);
+ }
+ // Decorative inset panel, deliberately abstract rather than a real family emblem.
+ box(group,1.2,.65,.045,mat(0x9b8064),0,1.2,.29,false);
+ for(let q=-.4;q<=.41;q+=.2)box(group,.045,.52,.055,cap,q,1.2,.33,false);
+}
+makeCourtyard(31,-74,.12,0xd7c6a8);
+makeCourtyard(-34,78,-.08,0xcdb99d);
+makeCourtyard(34,74,Math.PI,0xd9cbb5);
+makeCourtyard(-35,-78,Math.PI,0xcab69a);
+// A small public garden and local craft-inspired geometric paving around the island.
+const gardenStone=mat(0xc6b99f,.9),gardenAccent=mat(0x66877b,.85);
+for(let i=0;i<12;i++){
+ const a=i*Math.PI/6,x=Math.cos(a)*5.1,z=junctionZ+Math.sin(a)*5.1;
+ const tile=box(scene,.8,.035,.8,i%2?gardenStone:gardenAccent,x,.13,z,false);
+ tile.rotation.y=a;
+}
+\n// Player character.
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,5);
 const bodyMat=mat(0x30394b),skin=mat(0xc68f6a),pants=mat(0x202b39),shoe=mat(0x111820);
 const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.78,4,8),bodyMat);torso.position.y=1.42;torso.castShadow=true;player.add(torso);
@@ -468,7 +576,7 @@ const armL=box(player,.2,.65,.22,bodyMat,-.48,1.42,0),armR=box(player,.2,.65,.22
 box(player,.24,.13,.38,shoe,-.2,.1,.04);box(player,.24,.13,.38,shoe,.2,.1,.04);
 
 let yaw=0,pitch=.22,dragging=false,lastX=0,lastY=0;
-let firstPerson=false,verticalVelocity=0,grounded=true;
+let firstPerson=true,verticalVelocity=0,grounded=true;
 const keys=new Set(),touchMove=new Set();let running=false;
 const daySky=new THREE.Color(0x9db8ca),nightSky=new THREE.Color(0x101a2b);
 const dayFog=new THREE.Color(0x9db8ca),nightFog=new THREE.Color(0x182337);
@@ -556,13 +664,18 @@ function animate(){
   const len=Math.hypot(dx,dz);dx/=len;dz/=len;
   const speed=sprint?8:4.5,s=Math.sin(yaw),c=Math.cos(yaw);
   const moveX=(dx*c+dz*s)*speed*dt,moveZ=(dz*c-dx*s)*speed*dt;
+  const collidesAt=(x,z)=>{
+   const blockedByBuilding=buildingColliders.some(b=>
+    x>b.minX-.35&&x<b.maxX+.35&&z>b.minZ-.35&&z<b.maxZ+.35
+   );
+   const blockedByIsland=Math.hypot(x,z-junctionZ)<7.85;
+   return blockedByBuilding||blockedByIsland;
+  };
   const nextX=THREE.MathUtils.clamp(player.position.x+moveX,-96,96);
   const nextZ=THREE.MathUtils.clamp(player.position.z+moveZ,-105,105);
-  const blockedByBuilding=buildingColliders.some(b=>
-   nextX>b.minX-.25&&nextX<b.maxX+.25&&nextZ>b.minZ-.25&&nextZ<b.maxZ+.25
-  );
-  const blockedByIsland=Math.hypot(nextX,nextZ-junctionZ)<7.85;
-  if(!blockedByBuilding&&!blockedByIsland){player.position.x=nextX;player.position.z=nextZ;}
+  // Resolve each axis separately so the player can slide along building corners.
+  if(!collidesAt(nextX,player.position.z))player.position.x=nextX;
+  if(!collidesAt(player.position.x,nextZ))player.position.z=nextZ;
 
   player.rotation.y=Math.atan2(dx,dz)+yaw;
   walkTime+=dt*(sprint?13:9);
@@ -574,8 +687,9 @@ function animate(){
   armL.rotation.x=THREE.MathUtils.damp(armL.rotation.x,0,10,dt);
   armR.rotation.x=THREE.MathUtils.damp(armR.rotation.x,0,10,dt);
  }
+ player.visible=!firstPerson;
  const desired=firstPerson
-  ? new THREE.Vector3(player.position.x,player.position.y+2.05,player.position.z)
+  ? new THREE.Vector3(player.position.x,player.position.y+1.68,player.position.z)
   : new THREE.Vector3(player.position.x+Math.sin(yaw)*8.5,player.position.y+4.5+pitch*3,player.position.z+Math.cos(yaw)*8.5);
  camera.position.lerp(desired,1-Math.exp(-8*dt));
  if(firstPerson){

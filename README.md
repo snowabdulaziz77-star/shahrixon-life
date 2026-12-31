@@ -7,7 +7,15 @@
 - Added distant building silhouettes to give the district a deeper skyline.
 - JavaScript syntax check passed. A full browser rendering test is still pending.
 
-# SHAHRIXON LIFE
+## Build 0.4 — Kalsavoy world-detail pass
+- Added varied facade treatments: ceramic-style bands, selective balconies, courtyard-inspired gates and locally worded generic shop plaques.
+- Added residential courtyard walls, road repairs, flat utility covers and reflective road studs.
+- Increased pedestrian variety along the sidewalks.
+- First-person camera is now the default; press **C** to switch to third person.
+- Player collision resolves movement per axis, allowing smoother sliding around building corners.
+
+This remains a procedural visual upgrade. No verified 1:1 map data or authored GLB hero assets have been added in this pass, and browser/device QA is still required.
+\n# SHAHRIXON LIFE
 
 A browser-based 3D open-world project inspired by Shahrixon, Uzbekistan.
 
