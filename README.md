@@ -21,6 +21,13 @@ Open `index.html` through a local web server (for example VS Code Live Server). 
 - Layered organic tree crowns to reduce the repeated low-poly silhouette.
 - Soft shadow maps and responsive desktop/mobile rendering profile.
 
+## Latest gameplay fixes
+- Roundabout traffic now faces the direction of travel and animates its wheels.
+- Street lamps include night-time point lighting tied to the day/night cycle.
+- Cross-street lane dashes and roundabout entry stop bars improve road readability.
+- Player collision now keeps the character outside building bounds and the landscaped centre island.
+- The Saroy direction label is corrected.
+
 ## Important status
 This is a visual foundation pass, not a finished premium game. The current street layout and building placement are still a provisional procedural blockout, not a verified reconstruction of Shahrixon. The buildings are still generated meshes, not authored high-poly architectural assets. The current cars and player are placeholder models.
 
