@@ -242,6 +242,7 @@ const keys=new Set(),touchMove=new Set();let running=false;
 const daySky=new THREE.Color(0x9db8ca),nightSky=new THREE.Color(0x101a2b);
 const dayFog=new THREE.Color(0x9db8ca),nightFog=new THREE.Color(0x182337);
 const worldClock={hour:10,cycleSeconds:0};
+const worldTimeEl=document.querySelector('#worldTime');
 addEventListener('keydown',e=>{
  const key=e.key.toLowerCase();keys.add(key);
  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key))e.preventDefault();
@@ -257,6 +258,8 @@ document.querySelectorAll('[data-move]').forEach(btn=>{
  const name=btn.dataset.move,on=e=>{e.preventDefault();touchMove.add(name);},off=()=>touchMove.delete(name);
  btn.addEventListener('pointerdown',on);btn.addEventListener('pointerup',off);btn.addEventListener('pointerleave',off);btn.addEventListener('pointercancel',off);
 });
+const jumpButton=document.querySelector('#jumpButton');
+jumpButton?.addEventListener('pointerdown',e=>{e.preventDefault();if(grounded){verticalVelocity=7.2;grounded=false;}});
 const runButton=document.querySelector('#runButton');
 runButton.addEventListener('pointerdown',()=>running=true);
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>runButton.addEventListener(ev,()=>running=false));
@@ -279,6 +282,7 @@ function updateDayNight(dt){
  scene.fog.near=THREE.MathUtils.lerp(28,55,daylight);
  scene.fog.far=THREE.MathUtils.lerp(115,190,daylight);
  renderer.toneMappingExposure=THREE.MathUtils.lerp(.78,1.12,daylight);
+ if(worldTimeEl){const hh=String(Math.floor(worldClock.hour)).padStart(2,'0');const mm=String(Math.floor((worldClock.hour%1)*60)).padStart(2,'0');worldTimeEl.textContent=`${hh}:${mm} · ${daylight>.55?'KUNDUZ':daylight>.18?'SHOM':'TUN'}`;}
 }
 function animate(){
  requestAnimationFrame(animate);
