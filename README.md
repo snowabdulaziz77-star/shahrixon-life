@@ -1,3 +1,12 @@
+## Build 0.3 — Kalsavoy district update
+- Fixed the initialization-order error: the central junction coordinate is declared before road-marking geometry uses it.
+- Reworked traffic vehicles with improved body, glass, bumper, light and wheel details.
+- Direction signs now have readable front and reverse faces.
+- Added curb edges and road-edge guides around the central streets.
+- Added five animated pedestrian characters along the main avenue.
+- Added distant building silhouettes to give the district a deeper skyline.
+- JavaScript syntax check passed. A full browser rendering test is still pending.
+
 # SHAHRIXON LIFE
 
 A browser-based 3D open-world project inspired by Shahrixon, Uzbekistan.
