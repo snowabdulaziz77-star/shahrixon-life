@@ -81,6 +81,10 @@ box(scene,13,.12,210,road,0,-.02,0,false);
 box(scene,2,.16,210,sidewalk,-7.5,.02,0,false);
 box(scene,2,.16,210,sidewalk,7.5,.02,0,false);
 for(let z=-100;z<105;z+=12)box(scene,.15,.025,5,white,0,.055,z,false);
+// Cross-street centre dashes and clear roundabout entry stop bars.
+for(let x=-88;x<90;x+=12)box(scene,5,.025,.14,white,x,.055,junctionZ,false);
+for(const z of [junctionZ-14.2,junctionZ+14.2])box(scene,5.2,.035,.28,white,0,.075,z,false);
+for(const x of [-14.2,14.2])box(scene,.28,.035,5.2,white,x,.075,junctionZ,false);
 
 // Four-way cross street through the central roundabout.
 const junctionZ=-18;
@@ -128,11 +132,18 @@ for(let i=0;i<16;i++){
  const shrub=new THREE.Mesh(new THREE.IcosahedronGeometry(.48,2),green);
  shrub.position.set(x,.52,z);shrub.scale.set(1,.75,1);shrub.castShadow=true;scene.add(shrub);
 }
+const streetLights=[];
+const lampBulbMaterial=new THREE.MeshStandardMaterial({color:0xffe3a0,emissive:0xffb85c,emissiveIntensity:0,roughness:.28});
 for(let i=0;i<8;i++){
  const a=i*Math.PI/4,x=Math.cos(a)*10.4,z=junctionZ+Math.sin(a)*10.4;
- const post=cylinder(scene,.075,.11,1.35,mat(0x4d555b),x,.68,z,8);
- const lamp=new THREE.Mesh(new THREE.SphereGeometry(.18,8,8),mat(0xffe3a0,.3));
+ cylinder(scene,.075,.11,1.35,mat(0x4d555b),x,.68,z,8);
+ const arm=box(scene,.07,.07,.72,mat(0x4d555b),x,.98,z);
+ arm.rotation.y=-a;
+ const lamp=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),lampBulbMaterial);
  lamp.position.set(x,1.42,z);scene.add(lamp);
+ const light=new THREE.PointLight(0xffc477,0,12,2);
+ light.position.set(x,1.35,z);scene.add(light);
+ streetLights.push({light,bulb:lampBulbMaterial});
 }
 function makeTree(x,z,s=1){
  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);
@@ -257,20 +268,21 @@ for(let i=0;i<6;i++){
 const trafficCars=[];
 function makeCar(color,angle,speed){
  const g=new THREE.Group();
+ const wheels=[];
  const paint=mat(color,.34),glass=mat(0x9db9c8,.22),rubber=mat(0x171b20);
  box(g,1.65,.58,3.15,paint,0,.58,0);
  box(g,1.28,.62,1.55,glass,0,1.12,-.12);
  box(g,1.72,.12,1.05,paint,0,.93,.78);
  for(const x of [-.86,.86])for(const z of [-.98,.98]){
   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.16,24),rubber);
-  wheel.rotation.z=Math.PI/2;wheel.position.set(x,.32,z);g.add(wheel);
+  wheel.rotation.z=Math.PI/2;wheel.position.set(x,.32,z);g.add(wheel);wheels.push(wheel);
  }
  const headlight=mat(0xffe6a8,.25),tail=mat(0xc84c42,.3);
  for(const x of [-.55,.55]){
   box(g,.28,.16,.06,headlight,x,.62,1.59);
   box(g,.25,.15,.06,tail,x,.62,-1.59);
  }
- scene.add(g);trafficCars.push({mesh:g,angle,speed});
+ scene.add(g);trafficCars.push({mesh:g,angle,speed,wheels});
 }
 makeCar(0xe8e4d9,0,.23);
 makeCar(0x315a78,Math.PI/2,.19);
@@ -313,7 +325,7 @@ function makeSign(textLabel,x,z,rotation=0){
  board.position.set(x,4.3,z);board.rotation.y=rotation;scene.add(board);
  cylinder(scene,.09,.12,3.2,mat(0x4d555b),x,1.6,z,8);
 }
-makeSign('SORAY',0,junctionZ-18,0);
+makeSign('SAROY',0,junctionZ-18,0);
 makeSign('ANDIJON',0,junctionZ+18,Math.PI);
 makeSign('VAHIM',18,junctionZ,Math.PI/2);
 makeSign('SHAHRIXON MARKAZI',-18,junctionZ,-Math.PI/2);
@@ -378,6 +390,11 @@ function updateDayNight(dt){
  const daylight=clamp01((Math.sin((worldClock.hour-6)/12*Math.PI)+.12)/1.12);
  const dusk=1-Math.min(1,Math.abs(worldClock.hour-18)/2);
  sun.intensity=THREE.MathUtils.lerp(.18,3.3,daylight);
+ const lampPower=1-daylight;
+ streetLights.forEach(({light,bulb})=>{
+  light.intensity=lampPower*2.1;
+  bulb.emissiveIntensity=lampPower*1.8;
+ });
  sun.color.setRGB(1,THREE.MathUtils.lerp(.68,.93,daylight),THREE.MathUtils.lerp(.52,.82,daylight));
  sun.position.set(Math.cos(phase*Math.PI*2)*42,Math.max(8,Math.sin(phase*Math.PI*2)*48),25);
  scene.background.copy(nightSky).lerp(daySky,daylight);
@@ -394,7 +411,9 @@ function animate(){
  for(const car of trafficCars){
   car.angle+=car.speed*dt;
   car.mesh.position.set(Math.sin(car.angle)*10.7,.02,junctionZ+Math.cos(car.angle)*10.7);
-  car.mesh.rotation.y=car.angle;
+  // Face the tangent of the circular lane rather than pointing away from its centre.
+  car.mesh.rotation.y=car.angle+Math.PI/2;
+  car.wheels.forEach(wheel=>{wheel.rotation.x+=car.speed*10.7/.28*dt;});
  }
  const forward=keys.has('w')||keys.has('arrowup')||touchMove.has('forward');
  const back=keys.has('s')||keys.has('arrowdown')||touchMove.has('back');
@@ -412,8 +431,11 @@ function animate(){
   const moveX=(dx*c+dz*s)*speed*dt,moveZ=(dz*c-dx*s)*speed*dt;
   const nextX=THREE.MathUtils.clamp(player.position.x+moveX,-96,96);
   const nextZ=THREE.MathUtils.clamp(player.position.z+moveZ,-105,105);
-  const blocked=buildingColliders.some(b=>nextX>b.minX&&nextX<b.maxX&&nextZ>b.minZ&&nextZ<b.maxZ);
-  if(!blocked){player.position.x=nextX;player.position.z=nextZ;}
+  const blockedByBuilding=buildingColliders.some(b=>
+   nextX>b.minX-.25&&nextX<b.maxX+.25&&nextZ>b.minZ-.25&&nextZ<b.maxZ+.25
+  );
+  const blockedByIsland=Math.hypot(nextX,nextZ-junctionZ)<7.85;
+  if(!blockedByBuilding&&!blockedByIsland){player.position.x=nextX;player.position.z=nextZ;}
 
   player.rotation.y=Math.atan2(dx,dz)+yaw;
   walkTime+=dt*(sprint?13:9);
