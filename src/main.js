@@ -464,6 +464,13 @@ makePedestrian(7.35,-48,-1,0x9a765b,0);
 makePedestrian(-7.35,12,1,0x627d62,0);
 makePedestrian(7.35,56,-1,0x7d637b,0);
 makePedestrian(-7.35,88,-1,0x92734f,0);
+makePedestrian(7.35,-88,1,0x5c7185,0);
+makePedestrian(-7.35,-30,-1,0x8b6d53,0);
+makePedestrian(7.35,-5,1,0x657e69,0);
+makePedestrian(-7.35,38,1,0x7c6478,0);
+makePedestrian(7.35,76,-1,0x9b7957,0);
+makePedestrian(-7.35,65,-1,0x4e7180,0);
+
 
 // Street infrastructure: utility poles, overhead cables, benches and planted corners.
 const poleMat=mat(0x59636a,.82),wireMat=new THREE.LineBasicMaterial({color:0x303a43,transparent:true,opacity:.72});
@@ -657,13 +664,18 @@ function animate(){
   const len=Math.hypot(dx,dz);dx/=len;dz/=len;
   const speed=sprint?8:4.5,s=Math.sin(yaw),c=Math.cos(yaw);
   const moveX=(dx*c+dz*s)*speed*dt,moveZ=(dz*c-dx*s)*speed*dt;
+  const collidesAt=(x,z)=>{
+   const blockedByBuilding=buildingColliders.some(b=>
+    x>b.minX-.35&&x<b.maxX+.35&&z>b.minZ-.35&&z<b.maxZ+.35
+   );
+   const blockedByIsland=Math.hypot(x,z-junctionZ)<7.85;
+   return blockedByBuilding||blockedByIsland;
+  };
   const nextX=THREE.MathUtils.clamp(player.position.x+moveX,-96,96);
   const nextZ=THREE.MathUtils.clamp(player.position.z+moveZ,-105,105);
-  const blockedByBuilding=buildingColliders.some(b=>
-   nextX>b.minX-.25&&nextX<b.maxX+.25&&nextZ>b.minZ-.25&&nextZ<b.maxZ+.25
-  );
-  const blockedByIsland=Math.hypot(nextX,nextZ-junctionZ)<7.85;
-  if(!blockedByBuilding&&!blockedByIsland){player.position.x=nextX;player.position.z=nextZ;}
+  // Resolve each axis separately so the player can slide along building corners.
+  if(!collidesAt(nextX,player.position.z))player.position.x=nextX;
+  if(!collidesAt(player.position.x,nextZ))player.position.z=nextZ;
 
   player.rotation.y=Math.atan2(dx,dz)+yaw;
   walkTime+=dt*(sprint?13:9);
