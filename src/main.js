@@ -34,6 +34,38 @@ const trimMat=mat(0xf0e6d4,.62),shadowMat=mat(0x4b4e50,.95),roofMat=mat(0x77736c
 const ground=mat(0x879878),road=mat(0x343b43),sidewalk=mat(0xb9b5a8);
 const white=mat(0xf1eadb),dark=mat(0x293846),green=mat(0x477a55);
 const sand=mat(0xd7b98d),terracotta=mat(0xb87558);
+
+// Procedural surface maps add subtle material breakup without external assets.
+function makeSurfaceTexture(base,seed=1,repeatX=8,repeatY=8){
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;
+ const ctx=canvas.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);
+ let n=seed>>>0;const rand=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;};
+ for(let i=0;i<15000;i++){
+  const v=Math.floor(rand()*38)-19,a=.035+rand()*.1;
+  ctx.fillStyle=v>0?'rgba(255,255,255,'+a+')':'rgba(0,0,0,'+a+')';
+  const x=rand()*512,y=rand()*512,w=1+rand()*5,h=1+rand()*3;
+  ctx.fillRect(x,y,w,h);
+ }
+ const tex=new THREE.CanvasTexture(canvas);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+ tex.repeat.set(repeatX,repeatY);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;return tex;
+}
+const asphaltMap=makeSurfaceTexture('#343b43',21,14,90);
+const earthMap=makeSurfaceTexture('#879878',9,18,18);
+const pavementMap=makeSurfaceTexture('#b9b5a8',12,12,100);
+road.map=asphaltMap;road.color.set(0xffffff);
+ground.map=earthMap;ground.color.set(0xffffff);
+sidewalk.map=pavementMap;sidewalk.color.set(0xffffff);
+
+function roundedBuildingGeometry(w,h,d){
+ const r=Math.min(.55,w*.08,d*.08),shape=new THREE.Shape();
+ shape.moveTo(-w/2+r,-d/2);shape.lineTo(w/2-r,-d/2);
+ shape.quadraticCurveTo(w/2,-d/2,w/2,-d/2+r);shape.lineTo(w/2,d/2-r);
+ shape.quadraticCurveTo(w/2,d/2,w/2-r,d/2);shape.lineTo(-w/2+r,d/2);
+ shape.quadraticCurveTo(-w/2,d/2,-w/2,d/2-r);shape.lineTo(-w/2,-d/2+r);
+ shape.quadraticCurveTo(-w/2,-d/2,-w/2+r,-d/2);
+ const geo=new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.11,bevelThickness:.12,curveSegments:8});
+ geo.rotateX(-Math.PI/2);geo.computeVertexNormals();return geo;
+}
 function box(parent,w,h,d,m,x,y,z,cast=true){
  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
  o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o;
@@ -104,16 +136,29 @@ for(let i=0;i<8;i++){
 }
 function makeTree(x,z,s=1){
  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);
- cylinder(g,.17,.24,1.8,mat(0x72503a),0,.9,0,8);
- const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.12,2),green);
- crown.position.y=2.25;crown.scale.set(1,1.05,.9);crown.castShadow=true;g.add(crown);
+ const bark=mat(0x72503a,.96);cylinder(g,.19,.27,2.15,bark,0,1.07,0,12);
+ // Layered, softly overlapping crowns avoid the repeated single-poly tree silhouette.
+ const foliage=[0x477a55,0x56865c,0x3f704d].map(c=>mat(c,.92));
+ const clusters=[[-.48,2.45,.08,.83],[.42,2.55,.02,.91],[0,3.05,-.12,.88],[.05,2.35,-.5,.68]];
+ clusters.forEach(([cx,cy,cz,r],i)=>{
+  const crown=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),foliage[i%foliage.length]);
+  crown.position.set(cx,cy,cz);crown.scale.set(1,.88,.95);crown.castShadow=true;crown.receiveShadow=true;g.add(crown);
+ });
 }
 const buildingColliders=[];
 function makeBuilding(x,z,w,d,h,color,seed=1,front='z'){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  buildingColliders.push({minX:x-w/2-.65,maxX:x+w/2+.65,minZ:z-d/2-.65,maxZ:z+d/2+.65});
- box(g,w,h,d,mat(color),0,h/2,0);
- box(g,w+.2,.22,d+.2,mat(seed%2?0x9a7658:0x6f6b65),0,h+.11,0);
+ const shell=new THREE.Mesh(roundedBuildingGeometry(w,h,d),mat(color,.82));
+ shell.castShadow=true;shell.receiveShadow=true;g.add(shell);
+ // Distinct facade bands and vertical pilasters break up the repeated blockout massing.
+ const facadeTrim=mat(seed%2?0xe9dcc7:0xd7c7ae,.68);
+ box(g,w+.16,.2,d+.16,mat(seed%2?0x9a7658:0x6f6b65),0,h+.08,0);
+ for(const px of [-w*.43,w*.43]){
+  box(g,.16,h-.25,.2,facadeTrim,px,h/2,d/2+.07,false);
+ }
+ box(g,w+.08,.24,.22,facadeTrim,0,3.45,d/2+.09,false);
+ box(g,w+.08,.18,.22,facadeTrim,0,.62,d/2+.09,false);
  const frontZ=front==='z'?d/2+.08:0;
  if(front==='z')box(g,w*.2,2.2,.14,dark,0,1.1,frontZ);
  else box(g,.14,2.2,d*.2,dark,frontZ,1.1,0);
@@ -143,7 +188,8 @@ function makeBuilding(x,z,w,d,h,color,seed=1,front='z'){
  }
  // Roof parapet, cornice bands and a small rooftop utility structure.
  if(front==='z'){
-  box(g,w+.42,.24,d+.42,roofMat,0,h+.22,0);
+  box(g,w+.34,.2,d+.34,roofMat,0,h+.2,0);
+  box(g,w+.12,.16,.28,facadeTrim,0,h+.38,d/2+.04,false);
   box(g,w+.18,.48,.22,trimMat,0,h+.48,d/2);
   box(g,w+.18,.48,.22,trimMat,0,h+.48,-d/2);
   box(g,.22,.48,d+.18,trimMat,w/2,h+.48,0);
@@ -160,6 +206,12 @@ function makeBuilding(x,z,w,d,h,color,seed=1,front='z'){
   box(g,w*.28,.9,d*.3,mat(0xc6b59b),-w*.15,h+.72,-d*.12);
   box(g,w*.3,.12,d*.32,roofMat,-w*.15,h+1.2,-d*.12);
   box(g,.24,.18,d*.64,trimMat,w/2+.16,h*.72,0);
+ }
+ // Subtle entrance surround and shopfront glazing give the street level more depth.
+ if(front==='z'){
+  box(g,2.55,2.65,.18,facadeTrim,-w*.28,1.38,d/2+.11,false);
+  box(g,2.25,2.4,.1,glassMat,-w*.28,1.28,d/2+.22,false);
+  box(g,.12,2.45,.12,trimMat,-w*.28,1.28,d/2+.29,false);
  }
  // Ground-floor shop awning and facade plinth.
  if(front==='z'){
