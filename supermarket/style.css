@@ -11,3 +11,8 @@
 #prompt{border:1px solid #efffc2;box-shadow:0 8px 35px #0007,0 0 24px #d7ff7940}
 #toast{box-shadow:0 8px 35px #0007}
 @media(max-width:700px){.mission{width:185px}.right-panel{width:155px}}
+
+/* v3 CRAFERS demo clarity */
+.open-pill{color:#e6f2d8}
+.basket-note{color:#d7ff79}
+.modal-card .demo-note{padding:10px 12px;margin:12px 0;border:1px solid #d7ff7940;border-radius:9px;background:#d7ff7910;color:#dce9d3;font-size:10px;line-height:1.55}
