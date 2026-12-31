@@ -1,91 +1,46 @@
-# SHAHRIXON LIFE — World-building roadmap
+# SHAHRIXON LIFE — Premium world roadmap
 
-## Verified direction
+## Visual direction
+A grounded, photorealistic open-world interpretation of Shahrixon. The browser version should use a consistent PBR art direction, detailed hero assets, varied local architecture and careful performance budgets. Do not describe the current prototype as a geographically accurate recreation.
 
-This project is a browser-based Three.js prototype inspired by Shahrixon, Uzbekistan. The current procedural layout is provisional. It must not be described as a geographically accurate reconstruction.
+## Current build 0.2 foundation
+- Procedural surface maps for asphalt, ground and pavement.
+- Rounded/bevelled generated building shells.
+- More articulated facades, entrances, roof edges and shopfronts.
+- Layered tree crowns.
+- Existing player movement, camera toggle, day/night cycle and basic traffic loop.
 
-## Known points of interest to verify and model
+## Milestone 1 — Geographic Kalsavoy
+1. Obtain a current top-down map reference for Kalsavoy.
+2. Confirm the user's four directional exits and road connections.
+3. Record building footprints, road widths, islands, sidewalks and nearby landmarks.
+4. Build a scale-consistent layout from the verified reference.
+5. Keep uncertain geometry explicitly marked until confirmed.
 
-- Kalsavoy roundabout — user-provided directional description; exact geometry still needs a map screenshot.
-- Shahrixon city centre.
-- Dehqon bozori.
-- Xotira maydoni.
-- Ponsod Mosque.
-- Gumbaz madrasa.
-- Shahrixonsoy.
-- Soray, Andijon and Vahim approaches — verify exact orientation and road continuity.
+## Milestone 2 — Hero environment assets
+- Create distinct landmark buildings from reference photos.
+- Model local houses, shops, gates, walls and roof profiles as varied asset families.
+- Use bevelled geometry, trim meshes, decals and PBR maps.
+- Create realistic road, curb, pavement and signage materials.
+- Use GLB/GLTF for reusable authored assets.
 
-## Milestone 0 — Existing prototype
+## Milestone 3 — Living city
+- Traffic paths that follow the road network.
+- Pedestrian paths and safe crowd density.
+- Vehicle variety, wheel animation and proper lighting.
+- Street lamps, ambient sound and environmental detail.
 
-- Three.js scene and responsive canvas.
-- Procedural roads, buildings, trees and roundabout.
-- Third-person movement and mobile directional controls.
-- Premium HUD.
+## Milestone 4 — Gameplay
+- Interactable shops and selected interiors.
+- Map, minimap, navigation and missions.
+- Player animation, footsteps and ambient audio.
+- Saveable settings and progress.
 
-## Milestone 1 — Immersive foundation
-
-- First-person / third-person camera toggle with C.
-- Jump with Space and mobile jump button.
-- Basic building collision boundaries.
-- Dynamic day/night lighting and a world clock.
-- Updated help and control labels.
-
-## Milestone 2 — Geographic blockout
-
-Before replacing provisional geometry:
-1. Collect a top-down map screenshot of Kalsavoy and nearby streets.
-2. Confirm the four road directions with the user.
-3. Record landmarks and their relative positions.
-4. Mark uncertain locations as unverified.
-5. Build a scale-consistent blockout from the verified reference.
-
-## Milestone 3 — Environment art
-
-- Distinct local building types and street fronts.
-- Sidewalks, curbs, road markings, signs and street furniture.
-- Trees, yards, gates, utility poles and cables.
-- Photo-based material references where available.
-- Landmark models based on verified visual references.
-
-## Milestone 4 — Living city
-
-- Traffic paths and intersections.
-- Pedestrian routes and safe crowd density.
-- Bicycles and ambient movement.
-- Vehicle lights and traffic behaviour.
-
-## Milestone 5 — Gameplay and atmosphere
-
-- Interaction prompts and selected enterable interiors.
-- Local map and minimap.
-- Ambient sound, footsteps and vehicle audio.
-- Time-of-day settings and optional weather.
-- Saveable settings and player progress.
-
-## Milestone 6 — Optimization and release
-
-- Chunked world loading and LOD.
-- Instancing and texture budgets.
+## Milestone 5 — Optimization and release
+- LOD and instancing.
+- Chunked loading and texture budgets.
 - Desktop and mobile quality profiles.
-- Keyboard, touch and accessibility checks.
-- Browser compatibility and GitHub Pages deployment checks.
-
-## Asset checklist
-
-- Reference screenshots: Kalsavoy, main streets, market, landmarks and neighbourhoods.
-- Original photos of local facades, gates, road surfaces and street signs.
-- Properly licensed vehicle, pedestrian and ambient audio assets.
-- Optimized textures and low-poly / mid-poly models.
-- Optional glTF landmark and vehicle assets.
-
-## Current technical limitations
-
-- Road layout and building placement are still procedural and provisional.
-- Collision is a simple building-boundary check, not a full physics system.
-- Traffic currently follows a simple roundabout loop.
-- No pedestrian simulation, minimap, audio system, enterable interiors or verified satellite-derived world geometry yet.
-- Day/night is a visual cycle; it does not yet control every street lamp and vehicle light.
+- Browser compatibility and performance checks.
 
 ## Acceptance criteria
-
-A location may be called a faithful recreation only after its position, street connections and visible features have been checked against reliable map or photo references and confirmed where necessary by the user.
+A location may be called a faithful recreation only after its position, street connections and visible features have been checked against reliable map/photo references and confirmed where necessary. A model may be called high-poly only when it is an authored detailed asset, not merely a procedural facade with extra trim.
