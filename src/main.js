@@ -276,7 +276,8 @@ function makeBuilding(x,z,w,d,h,color,seed=1,front='z'){
    for(let rail=-1.45;rail<=1.46;rail+=.36)box(g,.055,.62,.055,facadeTrim,bz+.43,by-.5,rail,false);
   }
  }
-\n // Ground-floor shop awning and facade plinth.
+
+ // Ground-floor shop awning and facade plinth.
  if(front==='z'){
   box(g,w*.82,.16,.72,mat(seed%2?0x657f78:0x9b765e),0,3.05,d/2+.38);
   box(g,w+.12,.32,.16,shadowMat,0,.32,d/2+.08);
@@ -596,7 +597,8 @@ for(let i=0;i<12;i++){
  const tile=box(scene,.8,.035,.8,i%2?gardenStone:gardenAccent,x,.13,z,false);
  tile.rotation.y=a;
 }
-\n// Player character.
+
+// Player character.
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,5);
 const bodyMat=mat(0x30394b),skin=mat(0xc68f6a),pants=mat(0x202b39),shoe=mat(0x111820);
 const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.78,4,8),bodyMat);torso.position.y=1.42;torso.castShadow=true;player.add(torso);
