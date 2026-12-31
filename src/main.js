@@ -103,8 +103,10 @@ function makeTree(x,z,s=1){
  const crown=new THREE.Mesh(new THREE.SphereGeometry(1.12,10,8),green);
  crown.position.y=2.25;crown.scale.set(1,1.05,.9);crown.castShadow=true;g.add(crown);
 }
+const buildingColliders=[];
 function makeBuilding(x,z,w,d,h,color,seed=1,front='z'){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ buildingColliders.push({minX:x-w/2-.65,maxX:x+w/2+.65,minZ:z-d/2-.65,maxZ:z+d/2+.65});
  box(g,w,h,d,mat(color),0,h/2,0);
  box(g,w+.2,.22,d+.2,mat(seed%2?0x9a7658:0x6f6b65),0,h+.11,0);
  const frontZ=front==='z'?d/2+.08:0;
@@ -237,8 +239,18 @@ const armL=box(player,.2,.65,.22,bodyMat,-.48,1.42,0),armR=box(player,.2,.65,.22
 box(player,.24,.13,.38,shoe,-.2,.1,.04);box(player,.24,.13,.38,shoe,.2,.1,.04);
 
 let yaw=0,pitch=.22,dragging=false,lastX=0,lastY=0;
+let firstPerson=false,verticalVelocity=0,grounded=true;
 const keys=new Set(),touchMove=new Set();let running=false;
-addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();});
+const daySky=new THREE.Color(0x9db8ca),nightSky=new THREE.Color(0x101a2b);
+const dayFog=new THREE.Color(0x9db8ca),nightFog=new THREE.Color(0x182337);
+const worldClock={hour:10,cycleSeconds:0};
+const worldTimeEl=document.querySelector('#worldTime');
+addEventListener('keydown',e=>{
+ const key=e.key.toLowerCase();keys.add(key);
+ if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key))e.preventDefault();
+ if(key==='c'&&!e.repeat)firstPerson=!firstPerson;
+ if(key===' '&&!e.repeat&&grounded){verticalVelocity=7.2;grounded=false;}
+ });
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
 renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;yaw-=(e.clientX-lastX)*.006;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-lastY)*.003,-.05,.65);lastX=e.clientX;lastY=e.clientY;});
@@ -248,6 +260,8 @@ document.querySelectorAll('[data-move]').forEach(btn=>{
  const name=btn.dataset.move,on=e=>{e.preventDefault();touchMove.add(name);},off=()=>touchMove.delete(name);
  btn.addEventListener('pointerdown',on);btn.addEventListener('pointerup',off);btn.addEventListener('pointerleave',off);btn.addEventListener('pointercancel',off);
 });
+const jumpButton=document.querySelector('#jumpButton');
+jumpButton?.addEventListener('pointerdown',e=>{e.preventDefault();if(grounded){verticalVelocity=7.2;grounded=false;}});
 const runButton=document.querySelector('#runButton');
 runButton.addEventListener('pointerdown',()=>running=true);
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>runButton.addEventListener(ev,()=>running=false));
@@ -255,9 +269,27 @@ document.querySelector('#helpButton').addEventListener('click',()=>document.quer
 document.querySelector('#closeHelp').addEventListener('click',()=>document.querySelector('#helpPanel').hidden=true);
 
 const clock=new THREE.Clock();let walkTime=0;
+const clamp01=v=>THREE.MathUtils.clamp(v,0,1);
+function updateDayNight(dt){
+ worldClock.cycleSeconds=(worldClock.cycleSeconds+dt)%240;
+ const phase=worldClock.cycleSeconds/240;
+ worldClock.hour=(6+phase*24)%24;
+ const daylight=clamp01((Math.sin((worldClock.hour-6)/12*Math.PI)+.12)/1.12);
+ const dusk=1-Math.min(1,Math.abs(worldClock.hour-18)/2);
+ sun.intensity=THREE.MathUtils.lerp(.18,3.3,daylight);
+ sun.color.setRGB(1,THREE.MathUtils.lerp(.68,.93,daylight),THREE.MathUtils.lerp(.52,.82,daylight));
+ sun.position.set(Math.cos(phase*Math.PI*2)*42,Math.max(8,Math.sin(phase*Math.PI*2)*48),25);
+ scene.background.copy(nightSky).lerp(daySky,daylight);
+ scene.fog.color.copy(nightFog).lerp(dayFog,daylight);
+ scene.fog.near=THREE.MathUtils.lerp(28,55,daylight);
+ scene.fog.far=THREE.MathUtils.lerp(115,190,daylight);
+ renderer.toneMappingExposure=THREE.MathUtils.lerp(.78,1.12,daylight);
+ if(worldTimeEl){const hh=String(Math.floor(worldClock.hour)).padStart(2,'0');const mm=String(Math.floor((worldClock.hour%1)*60)).padStart(2,'0');worldTimeEl.textContent=`${hh}:${mm} · ${daylight>.55?'KUNDUZ':daylight>.18?'SHOM':'TUN'}`;}
+}
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
+ updateDayNight(dt);
  for(const car of trafficCars){
   car.angle+=car.speed*dt;
   car.mesh.position.set(Math.sin(car.angle)*10.7,.02,junctionZ+Math.cos(car.angle)*10.7);
@@ -270,13 +302,18 @@ function animate(){
  const sprint=running||keys.has('shift');
  let dx=(right?1:0)-(left?1:0),dz=(back?1:0)-(forward?1:0);
  const moving=dx!==0||dz!==0;
+ verticalVelocity-=19.5*dt;
+ player.position.y+=verticalVelocity*dt;
+ if(player.position.y<=0){player.position.y=0;verticalVelocity=0;grounded=true;}
  if(moving){
   const len=Math.hypot(dx,dz);dx/=len;dz/=len;
   const speed=sprint?8:4.5,s=Math.sin(yaw),c=Math.cos(yaw);
-  player.position.x+=(dx*c+dz*s)*speed*dt;
-  player.position.z+=(dz*c-dx*s)*speed*dt;
-  player.position.x=THREE.MathUtils.clamp(player.position.x,-96,96);
-  player.position.z=THREE.MathUtils.clamp(player.position.z,-105,105);
+  const moveX=(dx*c+dz*s)*speed*dt,moveZ=(dz*c-dx*s)*speed*dt;
+  const nextX=THREE.MathUtils.clamp(player.position.x+moveX,-96,96);
+  const nextZ=THREE.MathUtils.clamp(player.position.z+moveZ,-105,105);
+  const blocked=buildingColliders.some(b=>nextX>b.minX&&nextX<b.maxX&&nextZ>b.minZ&&nextZ<b.maxZ);
+  if(!blocked){player.position.x=nextX;player.position.z=nextZ;}
+
   player.rotation.y=Math.atan2(dx,dz)+yaw;
   walkTime+=dt*(sprint?13:9);
   legL.rotation.x=Math.sin(walkTime)*.55;legR.rotation.x=-Math.sin(walkTime)*.55;
@@ -287,9 +324,16 @@ function animate(){
   armL.rotation.x=THREE.MathUtils.damp(armL.rotation.x,0,10,dt);
   armR.rotation.x=THREE.MathUtils.damp(armR.rotation.x,0,10,dt);
  }
- const desired=new THREE.Vector3(player.position.x+Math.sin(yaw)*8.5,player.position.y+4.5+pitch*3,player.position.z+Math.cos(yaw)*8.5);
- camera.position.lerp(desired,1-Math.exp(-5*dt));
- camera.lookAt(player.position.x,1.2,player.position.z);
+ const desired=firstPerson
+  ? new THREE.Vector3(player.position.x,player.position.y+2.05,player.position.z)
+  : new THREE.Vector3(player.position.x+Math.sin(yaw)*8.5,player.position.y+4.5+pitch*3,player.position.z+Math.cos(yaw)*8.5);
+ camera.position.lerp(desired,1-Math.exp(-8*dt));
+ if(firstPerson){
+  camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=-pitch;
+ }else{
+  camera.lookAt(player.position.x,player.position.y+1.2,player.position.z);
+ }
+
  renderer.render(scene,camera);
 }
 animate();
