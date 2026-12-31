@@ -378,6 +378,13 @@ function addStreetTraffic(color,axis,lane,position,direction,speed){
  [0x4f7d77,'horizontal',2.7,-30,-1,8.0]
 ].forEach(args=>addStreetTraffic(...args));
 
+// Starter car parked directly in front of the spawn point.
+makeCar(0x6656c9,0,0);
+const starterVehicle=trafficCars[trafficCars.length-1];
+starterVehicle.parked=true;
+starterVehicle.mesh.position.set(0,.02,.8);
+starterVehicle.mesh.rotation.y=0;
+
 // Crosswalks make the four approaches read clearly as a real junction.
 for(const side of [-1,1]){
  for(let i=0;i<7;i++){
@@ -613,12 +620,12 @@ addEventListener('keydown',e=>{
  if(key==='c'&&!e.repeat)firstPerson=!firstPerson;
  if(key==='e'&&!e.repeat){
   if(drivingVehicle){
+   const exited=drivingVehicle,heading=exited.mesh.rotation.y;
    drivingVehicle=null;vehicleSpeed=0;
-   player.position.set(camera.position.x,0,camera.position.z);
+   player.position.set(exited.mesh.position.x+Math.cos(heading)*2.5,0,exited.mesh.position.z-Math.sin(heading)*2.5);
   }else{
-   let nearest=null,nearestDistance=4.8;
+   let nearest=null,nearestDistance=6.5;
    for(const car of trafficCars){
-    if(car.route)continue;
     const d=player.position.distanceTo(car.mesh.position);
     if(d<nearestDistance){nearest=car;nearestDistance=d;}
    }
@@ -685,7 +692,7 @@ function animate(){
   pedestrian.armA.rotation.x=-swing*.65;pedestrian.armB.rotation.x=swing*.65;
  }
  for(const car of trafficCars){
-  if(car===drivingVehicle)continue;
+  if(car===drivingVehicle||car.parked)continue;
   if(car.route){
    car.position+=car.direction*car.speed*dt;
    if(car.position>104)car.position=-104;
@@ -768,6 +775,16 @@ function animate(){
   camera.lookAt(player.position.x,player.position.y+1.2,player.position.z);
  }
 
+ const vehicleHint=document.querySelector('#vehicleHint');
+ if(vehicleHint){
+  if(drivingVehicle){vehicleHint.hidden=false;vehicleHint.textContent='E  ·  MASHINADAN TUSHISH';}
+  else{
+   let nearby=false;
+   for(const car of trafficCars){if(player.position.distanceTo(car.mesh.position)<6.5){nearby=true;break;}}
+   vehicleHint.hidden=!nearby;
+   if(nearby)vehicleHint.textContent='E  ·  MASHINAGA CHIQISH';
+  }
+ }
  renderer.render(scene,camera);
 }
 animate();
