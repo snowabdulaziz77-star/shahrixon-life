@@ -389,6 +389,32 @@ for(let i=0;i<24;i++){
  }
 }
 
+// Pedestrians add scale and life to the first playable district.
+const pedestrians=[];
+function makePedestrian(x,z,direction,shirtColor,accentColor){
+ const person=new THREE.Group();person.position.set(x,0,z);scene.add(person);
+ const shirt=mat(shirtColor,.9),trousers=mat(0x303744,.95),skinTone=mat(0xb98260,.95),hairTone=mat(0x25252a,.98);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.52,4,8),shirt);
+ torso.position.y=1.08;torso.castShadow=true;person.add(torso);
+ const headMesh=new THREE.Mesh(new THREE.SphereGeometry(.19,18,14),skinTone);
+ headMesh.position.y=1.68;headMesh.castShadow=true;person.add(headMesh);
+ const hairMesh=new THREE.Mesh(new THREE.SphereGeometry(.195,18,12,0,Math.PI*2,0,Math.PI*.55),hairTone);
+ hairMesh.position.set(0,1.75,-.01);person.add(hairMesh);
+ const legA=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.48,3,7),trousers);
+ const legB=legA.clone();legA.position.set(-.12,.43,0);legB.position.set(.12,.43,0);person.add(legA,legB);
+ const armA=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.42,3,7),shirt);
+ const armB=armA.clone();armA.position.set(-.3,1.08,0);armB.position.set(.3,1.08,0);
+ armA.rotation.z=-.12;armB.rotation.z=.12;person.add(armA,armB);
+ const shoes=mat(0x171b20,.95);
+ for(const sx of [-.12,.12])box(person,.16,.1,.27,shoes,sx,.08,.04,false);
+ pedestrians.push({person,legA,legB,armA,armB,direction,phase:Math.random()*Math.PI*2,accentColor});
+}
+makePedestrian(-7.35,-75,1,0x506f83,0);
+makePedestrian(7.35,-48,-1,0x9a765b,0);
+makePedestrian(-7.35,12,1,0x627d62,0);
+makePedestrian(7.35,56,-1,0x7d637b,0);
+makePedestrian(-7.35,88,-1,0x92734f,0);
+
 // Player character.
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,5);
 const bodyMat=mat(0x30394b),skin=mat(0xc68f6a),pants=mat(0x202b39),shoe=mat(0x111820);
@@ -456,6 +482,15 @@ function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
  updateDayNight(dt);
+ for(const pedestrian of pedestrians){
+  pedestrian.phase+=dt*5.2;
+  pedestrian.person.position.z+=pedestrian.direction*dt*.72;
+  if(pedestrian.person.position.z>96)pedestrian.person.position.z=-96;
+  if(pedestrian.person.position.z<-96)pedestrian.person.position.z=96;
+  const swing=Math.sin(pedestrian.phase)*.38;
+  pedestrian.legA.rotation.x=swing;pedestrian.legB.rotation.x=-swing;
+  pedestrian.armA.rotation.x=-swing*.65;pedestrian.armB.rotation.x=swing*.65;
+ }
  for(const car of trafficCars){
   car.angle+=car.speed*dt;
   car.mesh.position.set(Math.sin(car.angle)*10.7,.02,junctionZ+Math.cos(car.angle)*10.7);
