@@ -1,29 +1,62 @@
+## Build 0.3 — Kalsavoy district update
+- Fixed the initialization-order error: the central junction coordinate is declared before road-marking geometry uses it.
+- Reworked traffic vehicles with improved body, glass, bumper, light and wheel details.
+- Direction signs now have readable front and reverse faces.
+- Added curb edges and road-edge guides around the central streets.
+- Added five animated pedestrian characters along the main avenue.
+- Added distant building silhouettes to give the district a deeper skyline.
+- JavaScript syntax check passed. A full browser rendering test is still pending.
+
 # SHAHRIXON LIFE
 
-A browser-based 3D town exploration prototype inspired by Shahrixon, Uzbekistan.
+A browser-based 3D open-world project inspired by Shahrixon, Uzbekistan.
 
 ## Run locally
 Open `index.html` through a local web server (for example VS Code Live Server). Three.js is loaded from jsDelivr, so an internet connection is needed.
 
 ## Controls
 - **W / A / S / D** or arrow keys: move
-- **Shift**: move faster
+- **Shift**: sprint
+- **Space**: jump
+- **C**: switch first-person / third-person camera
 - **Drag mouse / touch**: rotate camera
-- On phones, use the on-screen directional controls
+- On phones, use the on-screen directional controls and jump button
 
-## Current prototype
-- Responsive Three.js scene
-- Kalsavoy-inspired four-way roundabout with four named exits
-- Circulating low-poly traffic, crosswalks and warm market-front signage
-- Procedural town street, buildings, trees and market square
-- Third-person player movement
-- Uzbek interface and help panel
+## Premium world foundation — build 0.2
+- ACES filmic tone mapping, sRGB output and physically based materials.
+- Procedural asphalt, ground and pavement surface maps with subtle visual breakup.
+- Rounded, bevelled building shells rather than plain sharp-edged box masses.
+- Facade articulation: pilasters, cornice bands, window frames, balconies, entrance glazing and shop awnings.
+- Layered organic tree crowns to reduce the repeated low-poly silhouette.
+- Soft shadow maps and responsive desktop/mobile rendering profile.
+
+## Latest gameplay fixes
+- Roundabout traffic now faces the direction of travel and animates its wheels.
+- Street lamps include night-time point lighting tied to the day/night cycle.
+- Cross-street lane dashes and roundabout entry stop bars improve road readability.
+- Player collision now keeps the character outside building bounds and the landscaped centre island.
+- The Saroy direction label is corrected.
+
+## Important status
+This is a visual foundation pass, not a finished premium game. The current street layout and building placement are still a provisional procedural blockout, not a verified reconstruction of Shahrixon. The buildings are still generated meshes, not authored high-poly architectural assets. The current cars and player are placeholder models.
+
+A genuine high-end release still requires:
+1. Verified Kalsavoy map geometry and local photo references.
+2. Custom GLB/GLTF hero assets for landmark buildings, vehicles and character.
+3. PBR texture sets, improved lighting and reflection strategy.
+4. Traffic and pedestrian systems, sound, interaction and gameplay loops.
+5. LOD, instancing, chunk streaming and device testing.
+
+## Asset pipeline
+See [assets/models/README.md](assets/models/README.md) for asset naming, scale and optimization guidance.
 
 ## Roadmap
-1. Confirm real Shahrixon locations and reference photos.
-2. Improve player animation and collision.
-3. Replace provisional geometry with photo-verified streets and local landmarks.
-4. Add missions, pedestrian life, sound and saved progress.
-5. Add sound, settings and save progress.
 
-This is a fictional first layout, not a verified reconstruction of actual Shahrixon streets or buildings.
+1. Verify real Shahrixon locations using maps and reference photos.
+2. Reconstruct Kalsavoy roundabout and surrounding streets accurately.
+3. Replace provisional buildings and vehicles with authored, detailed 3D assets.
+4. Improve pedestrian AI, traffic behaviour, player animation and collision.
+5. Add missions, sound, settings and saved progress.
+
+The current scene is an evolving prototype. Its street layout and buildings are not yet a verified 1:1 reconstruction of Shahrixon.
+
