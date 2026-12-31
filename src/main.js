@@ -103,8 +103,10 @@ function makeTree(x,z,s=1){
  const crown=new THREE.Mesh(new THREE.SphereGeometry(1.12,10,8),green);
  crown.position.y=2.25;crown.scale.set(1,1.05,.9);crown.castShadow=true;g.add(crown);
 }
+const buildingColliders=[];
 function makeBuilding(x,z,w,d,h,color,seed=1,front='z'){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ buildingColliders.push({minX:x-w/2-.65,maxX:x+w/2+.65,minZ:z-d/2-.65,maxZ:z+d/2+.65});
  box(g,w,h,d,mat(color),0,h/2,0);
  box(g,w+.2,.22,d+.2,mat(seed%2?0x9a7658:0x6f6b65),0,h+.11,0);
  const frontZ=front==='z'?d/2+.08:0;
@@ -306,10 +308,12 @@ function animate(){
  if(moving){
   const len=Math.hypot(dx,dz);dx/=len;dz/=len;
   const speed=sprint?8:4.5,s=Math.sin(yaw),c=Math.cos(yaw);
-  player.position.x+=(dx*c+dz*s)*speed*dt;
-  player.position.z+=(dz*c-dx*s)*speed*dt;
-  player.position.x=THREE.MathUtils.clamp(player.position.x,-96,96);
-  player.position.z=THREE.MathUtils.clamp(player.position.z,-105,105);
+  const moveX=(dx*c+dz*s)*speed*dt,moveZ=(dz*c-dx*s)*speed*dt;
+  const nextX=THREE.MathUtils.clamp(player.position.x+moveX,-96,96);
+  const nextZ=THREE.MathUtils.clamp(player.position.z+moveZ,-105,105);
+  const blocked=buildingColliders.some(b=>nextX>b.minX&&nextX<b.maxX&&nextZ>b.minZ&&nextZ<b.maxZ);
+  if(!blocked){player.position.x=nextX;player.position.z=nextZ;}
+
   player.rotation.y=Math.atan2(dx,dz)+yaw;
   walkTime+=dt*(sprint?13:9);
   legL.rotation.x=Math.sin(walkTime)*.55;legR.rotation.x=-Math.sin(walkTime)*.55;
