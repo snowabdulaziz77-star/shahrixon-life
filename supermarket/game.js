@@ -15,18 +15,18 @@ for(let x=-12;x<=12;x+=6){const lamp=new THREE.Mesh(new THREE.BoxGeometry(3.2,.0
 const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=220;const sc=signCanvas.getContext('2d');sc.fillStyle='#244632';sc.fillRect(0,0,1024,220);sc.fillStyle='#d7ff79';sc.font='bold 90px Arial';sc.fillText('MARKET DAY',55,145);sc.fillStyle='#ffffff';sc.font='30px Arial';sc.fillText('FRESH FOOD  ·  GOOD DAY',60,190);const signTex=new THREE.CanvasTexture(signCanvas);const sign=new THREE.Mesh(new THREE.PlaneGeometry(10,2.15),new THREE.MeshBasicMaterial({map:signTex}));sign.position.set(0,4.5,-24.78);scene.add(sign);
 const colliders=[{x:0,z:-25,w:34,d:.5},{x:0,z:15,w:34,d:.5},{x:-17,z:-5,w:.5,d:40},{x:17,z:-5,w:.5,d:40}];
 const products=[];const productData=[
- {name:'Sut 1L',price:14500,color:0xf4f1e5,shape:'carton',x:-11,z:-7,required:true},
- {name:'Olma',price:9000,color:0xd64a35,shape:'round',x:-11,z:-8.1,required:true},
- {name:'Non',price:7000,color:0xc99550,shape:'bread',x:-11,z:-9.2,required:true},
- {name:'Sharbat',price:18000,color:0xe7a52e,shape:'bottle',x:-5,z:-7,required:true},
- {name:'Shokolad',price:12000,color:0x60402f,shape:'box',x:-5,z:-8.1,required:true},
- {name:'Yogurt',price:8500,color:0xf0d7bd,shape:'cup',x:-5,z:-9.2},
- {name:'Suv 1.5L',price:5000,color:0x78b9d0,shape:'bottle',x:1,z:-7},
- {name:'Banan',price:11000,color:0xe8c63c,shape:'banana',x:1,z:-8.1},
- {name:'Chips',price:14000,color:0xc94d39,shape:'bag',x:1,z:-9.2},
- {name:'Qahva',price:32000,color:0x76503b,shape:'box',x:7,z:-7},
- {name:'Pishloq',price:26000,color:0xf2d878,shape:'box',x:7,z:-8.1},
- {name:'Pechenye',price:16000,color:0xb77d4a,shape:'box',x:7,z:-9.2}
+ {name:'Motivis qora g‘ovak shokoladi · 80 g',brand:'MOTIVIS',price:12000,color:0x292b2b,shape:'box',x:-11,z:-7,required:true},
+ {name:'Motivis sutli g‘ovak shokoladi · 80 g',brand:'MOTIVIS',price:12000,color:0x8a5638,shape:'box',x:-11,z:-8.1,required:true},
+ {name:'Motivis qora shokoladi · 80 g',brand:'MOTIVIS',price:12000,color:0x45302a,shape:'box',x:-11,z:-9.2,required:true},
+ {name:'Choco Break Milk · 300 g',brand:'CHOCO BREAK',price:28000,color:0xd7b34c,shape:'bag',x:-5,z:-7,required:true},
+ {name:'Choco Break Coconut · 300 g',brand:'CHOCO BREAK',price:28000,color:0x56a8c4,shape:'bag',x:-5,z:-8.1,required:true},
+ {name:'Choco Break Cacao · 300 g',brand:'CHOCO BREAK',price:28000,color:0xb8473c,shape:'bag',x:-5,z:-9.2,required:true},
+ {name:'Choco Break Quadro Pistachio',brand:'CHOCO BREAK',price:22000,color:0x6a9d4e,shape:'box',x:1,z:-7},
+ {name:'Choco Break Quadro Toffee',brand:'CHOCO BREAK',price:22000,color:0xc77a32,shape:'box',x:1,z:-8.1},
+ {name:'Peppy shirinligi',brand:'PEPPY',price:16000,color:0xe5a52f,shape:'bag',x:1,z:-9.2},
+ {name:'Dream wafers',brand:'DREAM WAFERS',price:18000,color:0x7252a0,shape:'box',x:7,z:-7},
+ {name:'9 qavatli vafli',brand:'CRAFERS',price:15000,color:0xc68a45,shape:'box',x:7,z:-8.1},
+ {name:'Crafers cookies',brand:'CRAFERS',price:17000,color:0xa66e42,shape:'box',x:7,z:-9.2}
 ];
 function makeProduct(p){
  const g=new THREE.Group();let main;
@@ -54,7 +54,7 @@ productData.forEach(makeProduct);
 // Shopper collision: walk in the aisles, never through the racks.
 for(const x of shelfXs) colliders.push({x,z:-8.4,w:5.55,d:3.65});
 // Suspended aisle headers and luminous shelf-edge rails.
-const aisleNames=['SUT MAHSULOTLARI','NON & PISHIRIQ','ICHIMLIKLAR','SHIRINLIKLAR'];
+const aisleNames=['MOTIVIS SHOKOLADLARI','CHOCO BREAK','PEPPY & QUADRO','VAFLI & PECHENYE'];
 shelfXs.forEach((x,i)=>{
  const header=new THREE.Group();header.position.set(x,4.25,-6.35);scene.add(header);
  box(header,4.9,.68,.16,green,0,0,0);
