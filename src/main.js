@@ -149,6 +149,54 @@ for(let i=0;i<6;i++){
  box(scene,3.9,.2,3.6,i%2?mat(0x587b70):mat(0x9d684c),x,2.6,junctionZ-1);
 }
 
+
+// Premium traffic loop: four low-poly cars circulate around the Kalsavoy roundabout.
+const trafficCars=[];
+function makeCar(color,angle,speed){
+ const g=new THREE.Group();
+ const paint=mat(color,.34),glass=mat(0x9db9c8,.22),rubber=mat(0x171b20);
+ box(g,1.65,.58,3.15,paint,0,.58,0);
+ box(g,1.28,.62,1.55,glass,0,1.12,-.12);
+ box(g,1.72,.12,1.05,paint,0,.93,.78);
+ for(const x of [-.86,.86])for(const z of [-.98,.98]){
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.16,12),rubber);
+  wheel.rotation.z=Math.PI/2;wheel.position.set(x,.32,z);g.add(wheel);
+ }
+ const headlight=mat(0xffe6a8,.25),tail=mat(0xc84c42,.3);
+ for(const x of [-.55,.55]){
+  box(g,.28,.16,.06,headlight,x,.62,1.59);
+  box(g,.25,.15,.06,tail,x,.62,-1.59);
+ }
+ scene.add(g);trafficCars.push({mesh:g,angle,speed});
+}
+makeCar(0xe8e4d9,0,.23);
+makeCar(0x315a78,Math.PI/2,.19);
+makeCar(0xb66e48,Math.PI, .21);
+makeCar(0x4a6656,Math.PI*1.5,.17);
+
+// Crosswalks make the four approaches read clearly as a real junction.
+for(const side of [-1,1]){
+ for(let i=0;i<7;i++){
+  box(scene,1.15,.035,.42,white,side*(4.2+i*.82),.075,junctionZ-8.5,false);
+  box(scene,.42,.035,1.15,white,side*(8.5),.075,junctionZ+(i-3)*.82,false);
+ }
+}
+
+// Warm shopfronts on the Shahrixon-centre side.
+function makeShopLabel(label,x,z,color='#f3e6c9'){
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#26394a';ctx.fillRect(0,0,512,128);
+ ctx.fillStyle=color;ctx.font='800 38px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText(label,256,65);
+ const tex=new THREE.CanvasTexture(canvas);
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(5.4,1.35),new THREE.MeshStandardMaterial({map:tex,side:THREE.DoubleSide}));
+ sign.position.set(x,4.1,z);sign.rotation.y=Math.PI/2;scene.add(sign);
+}
+makeShopLabel('SHAHRIXON SAVDO',-29,junctionZ-17);
+makeShopLabel('DEHQON BOZORI',-44,junctionZ+17);
+makeShopLabel('HUNARMANDLAR',-59,junctionZ-17);
+
 // Direction boards at each exit.
 function makeSign(textLabel,x,z,rotation=0){
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
@@ -210,6 +258,11 @@ const clock=new THREE.Clock();let walkTime=0;
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
+ for(const car of trafficCars){
+  car.angle+=car.speed*dt;
+  car.mesh.position.set(Math.sin(car.angle)*10.7,.02,junctionZ+Math.cos(car.angle)*10.7);
+  car.mesh.rotation.y=car.angle;
+ }
  const forward=keys.has('w')||keys.has('arrowup')||touchMove.has('forward');
  const back=keys.has('s')||keys.has('arrowdown')||touchMove.has('back');
  const left=keys.has('a')||keys.has('arrowleft')||touchMove.has('left');
