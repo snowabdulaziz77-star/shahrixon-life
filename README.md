@@ -51,4 +51,12 @@ A genuine high-end release still requires:
 See [assets/models/README.md](assets/models/README.md) for asset naming, scale and optimization guidance.
 
 ## Roadmap
-See [docs/WORLD_BUILDING_ROADMAP.md](docs/WORLD_BUILDING_ROADMAP.md).
+
+1. Verify real Shahrixon locations using maps and reference photos.
+2. Reconstruct Kalsavoy roundabout and surrounding streets accurately.
+3. Replace provisional buildings and vehicles with authored, detailed 3D assets.
+4. Improve pedestrian AI, traffic behaviour, player animation and collision.
+5. Add missions, sound, settings and saved progress.
+
+The current scene is an evolving prototype. Its street layout and buildings are not yet a verified 1:1 reconstruction of Shahrixon.
+
