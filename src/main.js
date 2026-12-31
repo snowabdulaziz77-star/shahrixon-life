@@ -343,9 +343,8 @@ function makeSign(textLabel,x,z,rotation=0){
  const signMaterial=new THREE.MeshStandardMaterial({map:tex,roughness:.72});
  const boardFront=new THREE.Mesh(new THREE.PlaneGeometry(7,1.75),signMaterial);
  const boardBack=new THREE.Mesh(new THREE.PlaneGeometry(7,1.75),signMaterial.clone());
- board.position.set(x,4.3,z);
- boardFront.position.copy(board.position);boardFront.rotation.y=rotation;
- boardBack.position.copy(board.position);boardBack.rotation.y=rotation+Math.PI;
+ boardFront.position.set(x,4.3,z);boardFront.rotation.y=rotation;
+ boardBack.position.set(x,4.3,z);boardBack.rotation.y=rotation+Math.PI;
  scene.add(boardFront,boardBack);
  cylinder(scene,.09,.12,3.2,mat(0x4d555b),x,1.6,z,8);
 }
